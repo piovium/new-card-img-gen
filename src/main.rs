@@ -1,18 +1,8 @@
-mod assets;
-mod constants;
-mod gfx;
-mod highlight;
-mod model;
-mod overrides;
-mod parser;
-mod renderer;
-mod server;
-
-use assets::AssetStore;
+use card_img_gen::assets::AssetStore;
+use card_img_gen::gfx::FontRegistry;
+use card_img_gen::model::{Language, RenderFormat, RenderMode, RenderOptions};
+use card_img_gen::server::{execute_render, run_server, AppState};
 use clap::{Parser, Subcommand};
-use gfx::FontRegistry;
-use model::{Language, RenderFormat, RenderMode, RenderOptions};
-use server::{execute_render, run_server, AppState};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;

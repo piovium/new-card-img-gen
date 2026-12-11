@@ -1,18 +1,41 @@
+[workspace]
+members = [".", "wasm"]
+resolver = "2"
+
 [package]
 name = "card-img-gen"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "card_img_gen"
+path = "src/lib.rs"
+
+[[bin]]
+name = "card-img-gen"
+path = "src/main.rs"
+required-features = ["native"]
+
+[features]
+default = ["native"]
+native = [
+    "parley/system",
+    "resvg/system-fonts",
+    "dep:axum",
+    "dep:tokio",
+    "dep:reqwest",
+    "dep:moka",
+    "dep:clap",
+    "dep:tracing-subscriber",
+    "dep:futures",
+]
+
 [dependencies]
 tiny-skia = "0.12"
-parley = "0.14"
+parley = { version = "0.14", default-features = false, features = ["std"] }
 swash = "0.2"
-resvg = "0.51"
+resvg = { version = "0.51", default-features = false, features = ["raster-images", "svgz"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
-axum = "0.8"
-tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2", "gzip"] }
-moka = { version = "0.12", features = ["future"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 semver = "1"
@@ -20,6 +43,11 @@ base64 = "0.22"
 regex = "1"
 thiserror = "2"
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-clap = { version = "4", features = ["derive"] }
-futures = "0.3"
+
+axum = { version = "0.8", optional = true }
+tokio = { version = "1", features = ["full"], optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "http2", "gzip"], optional = true }
+moka = { version = "0.12", features = ["future"], optional = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+clap = { version = "4", features = ["derive"], optional = true }
+futures = { version = "0.3", optional = true }

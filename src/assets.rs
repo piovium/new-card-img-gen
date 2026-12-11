@@ -5,31 +5,39 @@ use crate::constants::{
     KEYWORD_CARDBACK_REPEAT, KEYWORD_CARD_FRAME, NEW_SIGN_CHS, NEW_SIGN_EN, OLD_SIGN_CHS,
     OLD_SIGN_EN, PAGE_TITLE_ICON, READONLY_MARK, TITLE_ICON,
 };
-use crate::model::{
-    AllRawData, CodeAnalyzerResult, ImageSource, Language, StaticDataMetadata,
-};
+use crate::model::{AllRawData, ImageSource};
+#[cfg(feature = "native")]
+use crate::model::{CodeAnalyzerResult, Language, StaticDataMetadata};
+#[cfg(feature = "native")]
 use crate::overrides::{apply_overrides, resolve_override_version};
 use base64::Engine;
+#[cfg(feature = "native")]
 use futures::future::join_all;
+#[cfg(feature = "native")]
 use moka::future::Cache;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+#[cfg(feature = "native")]
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+#[cfg(feature = "native")]
 use std::time::Duration;
 use thiserror::Error;
 use tiny_skia::Pixmap;
 
 #[derive(Debug, Error)]
 pub enum AssetError {
+    #[cfg(feature = "native")]
     #[error("HTTP request failed: {0}")]
     Http(#[from] reqwest::Error),
+    #[cfg(feature = "native")]
     #[error("HTTP {status} from {url}: {body}")]
     HttpStatus {
         url: String,
         status: reqwest::StatusCode,
         body: String,
     },
+    #[cfg(feature = "native")]
     #[error("IO error reading {path}: {source}")]
     Io {
         path: String,
@@ -42,19 +50,21 @@ pub enum AssetError {
     Json(#[from] serde_json::Error),
 }
 
+#[cfg(feature = "native")]
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CategoryWrapper<T> {
     data: Vec<T>,
 }
 
+#[cfg(feature = "native")]
 #[derive(Debug, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 struct AssetsManagerOptionsEnv {
     api_base_url: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ImageKey {
     Local(String),
     RemoteRaw(String),
@@ -75,6 +85,7 @@ impl From<&ImageSource> for ImageKey {
 
 pub type ImageMap = HashMap<ImageKey, Arc<Pixmap>>;
 
+#[cfg(feature = "native")]
 pub struct AssetStore {
     client: reqwest::Client,
     static_api_base: String,
@@ -86,6 +97,7 @@ pub struct AssetStore {
     image_cache: Cache<ImageKey, Arc<Pixmap>>,
 }
 
+#[cfg(feature = "native")]
 impl AssetStore {
     pub fn from_env() -> Self {
         let opts_raw = std::env::var("ASSETS_MANAGER_OPTIONS").unwrap_or_default();
@@ -296,6 +308,7 @@ impl AssetStore {
         Ok(arc)
     }
 
+#[cfg(feature = "native")]
     async fn fetch_and_decode_url(&self, url: &str) -> Result<Pixmap, AssetError> {
         let resp = self.client.get(url).send().await?;
         let status = resp.status();
@@ -337,7 +350,7 @@ impl AssetStore {
     }
 }
 
-fn decode_data_uri(rest: &str, full: &str) -> Result<Pixmap, AssetError> {
+pub fn decode_data_uri(rest: &str, full: &str) -> Result<Pixmap, AssetError> {
     let Some((meta, data)) = rest.split_once(',') else {
         return Err(AssetError::ImageDecode {
             key: full.to_string(),

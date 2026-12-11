@@ -7,6 +7,7 @@ use parley::{
 };
 use std::borrow::Cow;
 use std::collections::HashMap;
+#[cfg(feature = "native")]
 use std::path::Path;
 use std::sync::Arc;
 use swash::scale::{image::Content, outline::Outline, Render, ScaleContext, Source, StrikeWith};
@@ -182,38 +183,48 @@ pub struct FontRegistry {
     base_fcx: FontContext,
 }
 
+impl Default for FontRegistry {
+    fn default() -> Self {
+        Self::new_empty()
+    }
+}
+
 impl FontRegistry {
+    pub fn new_empty() -> Self {
+        Self {
+            base_fcx: FontContext::new(),
+        }
+    }
+
+    pub fn register_font(&mut self, family: &'static str, bytes: Vec<u8>) {
+        let blob = Blob::new(Arc::new(bytes));
+        self.base_fcx.collection.register_fonts(
+            blob,
+            Some(FontInfoOverride {
+                family_name: Some(family),
+                ..Default::default()
+            }),
+        );
+    }
+
+    #[cfg(feature = "native")]
     pub fn load_from_assets_dir(assets_dir: &Path) -> Self {
-        let mut fcx = FontContext::new();
+        let mut reg = Self::new_empty();
         let hywh_path = assets_dir.join("assets/font/HYWH.ttf");
         if let Ok(bytes) = std::fs::read(&hywh_path) {
-            let blob = Blob::new(Arc::new(bytes));
-            fcx.collection.register_fonts(
-                blob,
-                Some(FontInfoOverride {
-                    family_name: Some("HYWH"),
-                    ..Default::default()
-                }),
-            );
+            reg.register_font("HYWH", bytes);
         } else {
             tracing::warn!(path = %hywh_path.display(), "HYWH.ttf not found");
         }
 
         let msyh_path = assets_dir.join("assets/font/msyh.ttc");
         if let Ok(bytes) = std::fs::read(&msyh_path) {
-            let blob = Blob::new(Arc::new(bytes));
-            fcx.collection.register_fonts(
-                blob,
-                Some(FontInfoOverride {
-                    family_name: Some("MSYH"),
-                    ..Default::default()
-                }),
-            );
+            reg.register_font("MSYH", bytes);
         } else {
             tracing::warn!(path = %msyh_path.display(), "msyh.ttc not found");
         }
 
-        Self { base_fcx: fcx }
+        reg
     }
 
     pub fn new_session(&self) -> TextSession {

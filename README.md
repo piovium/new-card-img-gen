@@ -28,6 +28,20 @@ Endpoints:
 ./target/release/card-img-gen render --id 1503 --lang EN --out venti.png --debug
 ```
 
+## Web Frontend (Pure Rust WASM)
+
+The browser UI in [`web/`](web/) reuses the SolidJS form editor while running the exact same Rust rendering engine compiled to WebAssembly (zero DOM screenshot / HTML renderer).
+
+```bash
+# 1. Build the Rust -> WASM package into web/src/wasm
+wasm-pack build wasm --target web --out-dir ../web/src/wasm --release
+
+# 2. Install web dependencies and run dev server or production build
+pnpm --dir web install
+pnpm --dir web dev
+pnpm --dir web build
+```
+
 ## Environment Variables
 
 - `PORT`: HTTP listen port (default `3000`)
