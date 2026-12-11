@@ -1,40 +1,44 @@
-## Usage
+# card-img-gen (Pure Rust)
+
+Pure Rust card image renderer and HTTP API server for Genius Invokation TCG cards (`tiny-skia` + `parley` + `swash` + `resvg` + `axum`), with zero Chrome/Chromium/Node.js/HTML/CSS dependencies.
+
+## Build & Run
 
 ```bash
-$ npm install # or pnpm install or yarn install
+cargo build --release
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+### HTTP Server
 
-## Available Scripts
+```bash
+./target/release/card-img-gen serve
+# or simply:
+./target/release/card-img-gen
+```
 
-In the project directory, you can run:
+Endpoints:
+- `GET /health` -> `ok`
+- `POST /render` -> JSON `{ "id": 1415, "language": "CHS", "renderFormat": "png" }` returning `{ "success": true, "warnings": [], "url": "data:image/png;base64,..." }`
 
-### `npm run dev`
+### CLI Single Render
 
-Runs the app in the development mode.<br>
-Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
+```bash
+./target/release/card-img-gen render --id 1415 --lang CHS --out out.png
+./target/release/card-img-gen render --id 332005 --lang CHS --out action.png
+./target/release/card-img-gen render --id 1503 --lang EN --out venti.png --debug
+```
 
-### `npm run build`
+## Docker
 
-Builds the app for production to the `dist` folder.<br>
-It correctly bundles Solid in production mode and optimizes the build for the best performance.
+```bash
+docker compose up --build
+```
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+## Environment Variables
 
-## Deployment
-
-Learn more about deploying your application with the [documentations](https://vite.dev/guide/static-deploy.html)
-
-### Environment variables
-
-- `DATA_CODE_ANALYZER_RESULT_ENDPOINT` configures the `GET` endpoint used to
-  load implementation code in debug mode. It defaults to
-  `https://play.piovium.org/api/data_code_analyzer_result`.
-- `ASSETS_MANAGER_OPTIONS` accepts a JSON object whose properties are passed to
-  `AssetsManager`. These properties override the built-in base URL, version,
-  and language options when their keys overlap. It defaults to `{}`.
-- For static deployments, configure these variables when running `pnpm build`.
-  The supplied Docker Compose configuration forwards them to both the image
-  build and the renderer process.
+- `PORT`: HTTP listen port (default `3000`)
+- `ASSETS_DIR`: Path to `public` assets directory (default `public`)
+- `RENDER_CONCURRENCY`: Max concurrent blocking render tasks (default `4`)
+- `STATIC_DATA_API_BASE_URL`: Override static data API base URL (default `https://static-data.piovium.org`)
+- `ASSETS_MANAGER_OPTIONS`: JSON object (`{ "apiBaseUrl": "..." }`) compatible with previous deployments
+- `DATA_CODE_ANALYZER_RESULT_ENDPOINT`: Endpoint for debug code blocks (default `https://play.piovium.org/api/data_code_analyzer_result`)

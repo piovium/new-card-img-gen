@@ -1,24 +1,24 @@
-FROM ghcr.io/pnpm/pnpm:latest AS build
+FROM rust:1-slim-bookworm AS build
 
-RUN pnpm runtime set node 26 -g \
-  && apt-get update \
-  && apt-get install -y --no-install-recommends \
-    chromium \
-    ca-certificates \
-    fonts-noto-cjk \
-    fonts-noto-color-emoji \
+WORKDIR /app
+COPY Cargo.toml Cargo.lock* ./
+COPY src ./src
+RUN cargo build --release
+
+FROM debian:bookworm-slim AS runtime
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY . .
-ARG DATA_CODE_ANALYZER_RESULT_ENDPOINT=https://play.piovium.org/api/data_code_analyzer_result
-ARG ASSETS_MANAGER_OPTIONS={}
-ENV DATA_CODE_ANALYZER_RESULT_ENDPOINT=$DATA_CODE_ANALYZER_RESULT_ENDPOINT
-ENV ASSETS_MANAGER_OPTIONS=$ASSETS_MANAGER_OPTIONS
-RUN pnpm install --frozen-lockfile && pnpm build
+COPY --from=build /app/target/release/card-img-gen /app/card-img-gen
+COPY public ./public
 
-ENV NODE_ENV=production \
-    CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
+ENV PORT=3000 \
+    ASSETS_DIR=/app/public \
+    DATA_CODE_ANALYZER_RESULT_ENDPOINT=https://play.piovium.org/api/data_code_analyzer_result \
+    ASSETS_MANAGER_OPTIONS={}
 
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD ["/app/card-img-gen", "serve"]

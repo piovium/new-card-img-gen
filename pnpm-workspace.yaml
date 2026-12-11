@@ -1,5 +1,0 @@
-autoInstallPeers: true
-
-allowBuilds:
-  '@tailwindcss/oxide': true
-  esbuild: true
