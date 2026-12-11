@@ -28,12 +28,6 @@ Endpoints:
 ./target/release/card-img-gen render --id 1503 --lang EN --out venti.png --debug
 ```
 
-## Docker
-
-```bash
-docker compose up --build
-```
-
 ## Environment Variables
 
 - `PORT`: HTTP listen port (default `3000`)
