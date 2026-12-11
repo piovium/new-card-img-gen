@@ -44,6 +44,7 @@ impl MeasuredSkillBox {
                 align: TextAlign::Start,
                 is_cjk: env.is_cjk(),
                 latin_word_spacing: false,
+                overflow_wrap_anywhere: false,
             },
         );
         let type_box_w = type_layout.width + rem(1.8) * 2.0;
@@ -228,6 +229,7 @@ impl MeasuredDebugBox {
                 align: TextAlign::Start,
                 is_cjk: env.is_cjk(),
                 latin_word_spacing: false,
+                overflow_wrap_anywhere: false,
             },
         );
         let type_box_w = type_layout.width + rem(1.8) * 2.0;

@@ -37,6 +37,7 @@ impl MeasuredCodeBlock {
                 align: TextAlign::Start,
                 is_cjk: env.is_cjk(),
                 latin_word_spacing: false,
+                overflow_wrap_anywhere: false,
             },
         );
 
@@ -62,6 +63,7 @@ impl MeasuredCodeBlock {
                 align: TextAlign::Start,
                 is_cjk: false,
                 latin_word_spacing: false,
+                overflow_wrap_anywhere: true,
             },
         );
 

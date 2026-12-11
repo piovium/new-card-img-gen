@@ -69,6 +69,7 @@ impl MeasuredTag {
                 align: TextAlign::Start,
                 is_cjk: env.is_cjk(),
                 latin_word_spacing: true,
+                overflow_wrap_anywhere: false,
             },
         );
 
@@ -186,6 +187,7 @@ impl MeasuredKeywordTag {
                 align: TextAlign::Start,
                 is_cjk: env.is_cjk(),
                 latin_word_spacing: false,
+                overflow_wrap_anywhere: false,
             },
         );
         let width = text_layout.width + rem(1.1) * 2.0;

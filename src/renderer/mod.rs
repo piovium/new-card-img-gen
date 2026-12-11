@@ -238,6 +238,7 @@ pub fn render_to_pixmap(
             align: TextAlign::Start,
             is_cjk: env.is_cjk(),
             latin_word_spacing: false,
+            overflow_wrap_anywhere: false,
         },
     );
     let ver_pill_w = ver_text_layout.width + rem(1.5) + rem(2.0);

@@ -364,6 +364,7 @@ impl<'a> RenderEnv<'a> {
             align: TextAlign::Start,
             is_cjk: self.is_cjk(),
             latin_word_spacing,
+            overflow_wrap_anywhere: false,
         };
         self.text.layout_rich(&items, &opts)
     }
@@ -388,6 +389,7 @@ impl<'a> RenderEnv<'a> {
             align: TextAlign::Start,
             is_cjk: self.is_cjk(),
             latin_word_spacing,
+            overflow_wrap_anywhere: false,
         };
         self.text.layout_rich(&items, &opts)
     }
@@ -411,6 +413,7 @@ impl<'a> RenderEnv<'a> {
             align: TextAlign::Start,
             is_cjk: self.is_cjk(),
             latin_word_spacing,
+            overflow_wrap_anywhere: false,
         };
         self.text.layout_rich(items, &opts)
     }

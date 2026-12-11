@@ -2,7 +2,7 @@ use crate::gfx::canvas::{rounded_rect_path, Canvas, FitMode};
 use parley::fontique::{Blob, FontInfoOverride};
 use parley::{
     Alignment, AlignmentOptions, BreakReason, FontContext, FontFamily, FontFamilyName,
-    GenericFamily, InlineBox, Layout, LayoutContext, LineHeight, PositionedLayoutItem,
+    GenericFamily, InlineBox, Layout, LayoutContext, LineHeight, OverflowWrap, PositionedLayoutItem,
     StyleProperty, VerticalAlign,
 };
 use std::borrow::Cow;
@@ -161,6 +161,7 @@ pub struct TextOptions {
     pub align: TextAlign,
     pub is_cjk: bool,
     pub latin_word_spacing: bool,
+    pub overflow_wrap_anywhere: bool,
 }
 
 impl Default for TextOptions {
@@ -175,6 +176,7 @@ impl Default for TextOptions {
             align: TextAlign::Start,
             is_cjk: true,
             latin_word_spacing: false,
+            overflow_wrap_anywhere: false,
         }
     }
 }
@@ -683,6 +685,9 @@ impl TextSession {
         };
         builder.push_default(StyleProperty::LineHeight(lh));
         builder.push_default(StyleProperty::Brush(BrushMeta::default()));
+        if opts.overflow_wrap_anywhere {
+            builder.push_default(StyleProperty::OverflowWrap(OverflowWrap::Anywhere));
+        }
 
         for r in &ranges {
             if r.start < r.end {
@@ -911,6 +916,7 @@ impl TextSession {
             align: TextAlign::Start,
             is_cjk,
             latin_word_spacing: false,
+            overflow_wrap_anywhere: false,
         };
         let mut span = TextSpan::new(spec.text.clone(), spec.fg_color);
         span.apply_lang_spacing = false;
