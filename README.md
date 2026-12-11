@@ -42,6 +42,12 @@ pnpm --dir web dev
 pnpm --dir web build
 ```
 
+## Docker
+
+```bash
+docker compose up --build
+```
+
 ## Environment Variables
 
 - `PORT`: HTTP listen port (default `3000`)
