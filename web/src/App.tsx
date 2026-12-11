@@ -12,7 +12,12 @@ import { createStore, reconcile, unwrap } from "solid-js/store";
 import { BalancePanel } from "./components/BalancePanel";
 import { BasicConfigPanel } from "./components/BasicConfigPanel";
 import { DiyEditorPanel } from "./components/DiyEditorPanel";
-import { DownloadIcon, SparklesIcon, UploadIcon } from "./components/Icons";
+import {
+  DownloadIcon,
+  RotateCcwIcon,
+  SparklesIcon,
+  UploadIcon,
+} from "./components/Icons";
 import { PreviewStage } from "./components/PreviewStage";
 import {
   getCodeAnalyzerResults,
@@ -133,9 +138,12 @@ export const App = () => {
   const [previewUrl, setPreviewUrl] = createSignal<string>();
   const [renderResult, setRenderResult] = createSignal<RenderedImageResult>();
 
+  // Non-reactive state to prevent re-triggering Solid effects when a render completes
   let loadedDataKey = "";
   let codeLoaded = false;
   let latestSeq = 0;
+  let hasScheduledOnce = false;
+  let lastQueuedSig = "";
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
   let importInputEl!: HTMLInputElement;
 
@@ -146,7 +154,6 @@ export const App = () => {
     });
   });
 
-  // Merge base data + DIY items cleanly for search dropdowns
   const mergedDataForUi = createMemo<AllRawData>(() => {
     const base = baseData();
     const extra = buildNewItemsRawData(unwrap(config.newItems));
@@ -164,7 +171,6 @@ export const App = () => {
     };
   });
 
-  // Persist user settings cleanly (omit large uploaded data URIs from newItems if needed, keep general & adjustments)
   createEffect(() => {
     const snap = {
       general: unwrap(config.general),
@@ -189,18 +195,19 @@ export const App = () => {
       newItemsRaw.entities.length > 0 ||
       newItemsRaw.keywords.length > 0;
 
-    const latestVersion = metadata()?.latestVersion ?? "v9999.0.0";
-    const dataKey = `${general.version}:${latestVersion}:${general.language}`;
-
     setLoading(true);
     setRenderError();
     setCodeWarning();
 
     try {
-      // 1. Ensure base data is loaded and synced into the WASM worker once per version/lang
+      const dataKey = `${general.version}:${general.language}`;
       if (loadedDataKey !== dataKey) {
-        setStatusText(`拉取静态数据 (${general.version} / ${general.language})...`);
-        const raw = await getData(general.version, general.language);
+        setStatusText(`加载卡牌数据 (${general.version})...`);
+        const [raw, meta] = await Promise.all([
+          getData(general.version, general.language),
+          getMetadata().catch(() => null),
+        ]);
+        const latestVersion = meta?.latestVersion ?? "v9999.0.0";
         if (seq !== latestSeq) return;
         const overridden = await setWorkerBaseData(
           raw,
@@ -216,7 +223,6 @@ export const App = () => {
         setBaseData(overridden);
       }
 
-      // 2. Sync debug code analyzer results if enabled
       if (general.debug && !codeLoaded) {
         try {
           setStatusText("加载实现代码索引...");
@@ -235,7 +241,6 @@ export const App = () => {
 
       if (seq !== latestSeq) return;
 
-      // 3. Render via cached WASM Worker
       const res = await renderCardCached(
         {
           mode: general.mode,
@@ -280,24 +285,26 @@ export const App = () => {
     }
   };
 
-  // Auto-render whenever relevant reactive config or output format/quality changes (debounced 220ms)
+  // Auto-render ONLY when user-editable config / output format / quality changes
   createEffect(() => {
-    // Track all config fields explicitly by JSON serialization of reactive values
-    const _sig = JSON.stringify({
+    const sig = JSON.stringify({
       general: config.general,
       newItems: config.newItems,
       adjustments: config.adjustments,
       versionedActionCardSelection: config.versionedActionCardSelection,
       format: format(),
       quality: quality(),
-      latest: metadata()?.latestVersion ?? "",
     });
-    void _sig;
+    if (sig === lastQueuedSig) return;
+    lastQueuedSig = sig;
+
+    const delay = hasScheduledOnce ? 220 : 10;
+    hasScheduledOnce = true;
 
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       void performRender();
-    }, previewUrl() ? 220 : 10);
+    }, delay);
   });
 
   onCleanup(() => {
@@ -416,7 +423,7 @@ export const App = () => {
 
   const versionOptions = createMemo(() => {
     const list: { value: string; label: string }[] = [
-      { value: "latest", label: "最新版本 (latest)" },
+      { value: "latest", label: "最新 (latest)" },
     ];
     const available = metadata()?.availableVersions ?? [];
     for (const v of available) {
@@ -442,39 +449,33 @@ export const App = () => {
   ];
 
   return (
-    <div class="h-screen w-screen flex flex-col bg-canvas text-ink overflow-hidden">
-      {/* Top Studio Header */}
-      <header class="shrink-0 h-14 px-3 md:px-5 border-b border-border bg-panel flex items-center justify-between gap-3">
+    <div class="h-screen w-screen flex flex-col bg-sidebar text-label overflow-hidden">
+      {/* Unified macOS Translucent Window Toolbar */}
+      <header class="shrink-0 h-[52px] px-3.5 md:px-5 border-b border-black/[0.08] bg-white/85 backdrop-blur-xl flex items-center justify-between gap-3 z-30">
+        {/* App Identity */}
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-accent-soft border border-accent/25 flex items-center justify-center text-accent shrink-0">
+          <div class="w-7 h-7 rounded-[8px] bg-apple-blue/12 flex items-center justify-center text-apple-blue shrink-0">
             <SparklesIcon class="w-4 h-4" />
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm md:text-base font-bold tracking-tight text-ink truncate">
-                七圣召唤 · 卡图工坊
-              </h1>
-              <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-mono font-semibold text-emerald-800 shrink-0">
-                Rust WASM Worker
-              </span>
-            </div>
-          </div>
+          <h1 class="text-[15px] font-semibold tracking-tight text-label truncate">
+            七圣召唤 · 卡图工坊
+          </h1>
         </div>
 
-        {/* Center Mode Switcher (desktop) */}
+        {/* Center Apple Segmented Control */}
         <nav
           aria-label="渲染模式"
-          class="hidden lg:flex items-center p-1 rounded-xl bg-canvas border border-border gap-0.5"
+          class="hidden lg:flex items-center p-[3px] rounded-[9px] bg-black/[0.06] gap-0.5"
         >
           <For each={modes}>
             {(m) => (
               <button
                 type="button"
                 onClick={() => setConfig("general", "mode", m.value)}
-                class={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                class={`px-3.5 py-1 rounded-[7px] text-[13px] font-medium transition cursor-pointer ${
                   config.general.mode === m.value
-                    ? "bg-panel text-ink shadow-2xs border border-border/60"
-                    : "text-ink-muted hover:text-ink"
+                    ? "bg-white text-label shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0.5px_1px_rgba(0,0,0,0.06)]"
+                    : "text-label-secondary hover:text-label"
                 }`}
               >
                 {m.label}
@@ -483,30 +484,30 @@ export const App = () => {
           </For>
         </nav>
 
-        {/* Right Global Controls: Version, Language, Import/Export */}
-        <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+        {/* Right Toolbar Controls */}
+        <div class="flex items-center gap-2 shrink-0">
           <select
             aria-label="数据版本"
             value={config.general.version}
             onChange={(e) =>
               setConfig("general", "version", e.currentTarget.value as Version)
             }
-            class="px-2 py-1 text-xs rounded-lg border border-border bg-panel-subtle text-ink max-w-[125px] focus:outline-none focus:border-accent"
+            class="h-8 px-2.5 text-[12px] font-medium rounded-[8px] bg-black/[0.05] hover:bg-black/[0.08] text-label max-w-[125px] focus:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/40 transition cursor-pointer"
           >
             <For each={versionOptions()}>
               {(opt) => <option value={opt.value}>{opt.label}</option>}
             </For>
           </select>
 
-          <div class="flex items-center rounded-lg border border-border bg-panel-subtle p-0.5 text-xs">
+          <div class="flex items-center rounded-[8px] bg-black/[0.06] p-[2px] text-[12px]">
             {(["CHS", "EN"] as Language[]).map((lang) => (
               <button
                 type="button"
                 onClick={() => setConfig("general", "language", lang)}
-                class={`px-2 py-0.5 rounded-md font-medium transition cursor-pointer ${
+                class={`px-2.5 py-0.5 rounded-[6px] font-medium transition cursor-pointer ${
                   config.general.language === lang
-                    ? "bg-panel text-ink shadow-2xs"
-                    : "text-ink-muted hover:text-ink"
+                    ? "bg-white text-label shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                    : "text-label-secondary hover:text-label"
                 }`}
               >
                 {lang === "CHS" ? "中" : "EN"}
@@ -514,24 +515,24 @@ export const App = () => {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => importInputEl.click()}
-            title="导入配置 JSON"
-            class="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-border bg-panel hover:bg-panel-subtle text-xs text-ink-muted hover:text-ink"
-          >
-            <UploadIcon class="w-3.5 h-3.5" />
-            <span class="hidden xl:inline">导入</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJson}
-            title="导出配置 JSON"
-            class="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-border bg-panel hover:bg-panel-subtle text-xs text-ink-muted hover:text-ink"
-          >
-            <DownloadIcon class="w-3.5 h-3.5" />
-            <span class="hidden xl:inline">导出</span>
-          </button>
+          <div class="hidden sm:flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => importInputEl.click()}
+              title="导入配置 JSON"
+              class="h-8 w-8 inline-flex items-center justify-center rounded-[8px] hover:bg-black/[0.06] text-label-secondary hover:text-label transition cursor-pointer"
+            >
+              <UploadIcon class="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleExportJson}
+              title="导出配置 JSON"
+              class="h-8 w-8 inline-flex items-center justify-center rounded-[8px] hover:bg-black/[0.06] text-label-secondary hover:text-label transition cursor-pointer"
+            >
+              <DownloadIcon class="w-4 h-4" />
+            </button>
+          </div>
           <input
             ref={importInputEl}
             type="file"
@@ -542,49 +543,52 @@ export const App = () => {
         </div>
       </header>
 
-      {/* Mobile Pane Toggle */}
-      <div class="md:hidden shrink-0 flex items-center gap-2 px-3 py-2 border-b border-border bg-panel-subtle">
-        <div class="flex flex-1 p-0.5 rounded-lg bg-canvas border border-border">
+      {/* Mobile Segmented Pane Switcher */}
+      <div class="md:hidden shrink-0 px-3 py-2 border-b border-black/[0.08] bg-white/80">
+        <div class="flex p-[3px] rounded-[9px] bg-black/[0.06]">
           <button
             type="button"
             onClick={() => setMobilePane("editor")}
-            class={`flex-1 py-1 text-xs font-medium rounded-md ${
-              mobilePane() === "editor" ? "bg-panel text-ink shadow-2xs" : "text-ink-muted"
+            class={`flex-1 py-1 text-[12px] font-medium rounded-[7px] transition ${
+              mobilePane() === "editor"
+                ? "bg-white text-label shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                : "text-label-secondary"
             }`}
           >
-            配置编辑
+            检查器
           </button>
           <button
             type="button"
             onClick={() => setMobilePane("preview")}
-            class={`flex-1 py-1 text-xs font-medium rounded-md ${
-              mobilePane() === "preview" ? "bg-panel text-ink shadow-2xs" : "text-ink-muted"
+            class={`flex-1 py-1 text-[12px] font-medium rounded-[7px] transition ${
+              mobilePane() === "preview"
+                ? "bg-white text-label shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                : "text-label-secondary"
             }`}
           >
-            实时预览
+            预览
           </button>
         </div>
       </div>
 
-      {/* Main Split Workspace */}
+      {/* Main Split View: macOS Inspector Sidebar + Preview Stage */}
       <main class="flex-1 min-h-0 flex flex-row overflow-hidden">
-        {/* Left Editor Panel */}
         <aside
-          class={`w-full md:w-[440px] lg:w-[480px] shrink-0 h-full flex flex-col border-r border-border bg-canvas ${
+          class={`w-full md:w-[372px] lg:w-[392px] shrink-0 h-full flex flex-col border-r border-black/[0.08] bg-sidebar ${
             mobilePane() === "editor" ? "flex" : "hidden md:flex"
           }`}
         >
-          {/* Compact Mode Bar for tablet (< lg) */}
-          <div class="lg:hidden shrink-0 px-3 pt-2.5 flex gap-1 overflow-x-auto">
+          {/* Tablet Mode Switcher */}
+          <div class="lg:hidden shrink-0 px-3.5 pt-2.5 flex gap-1 overflow-x-auto">
             <For each={modes}>
               {(m) => (
                 <button
                   type="button"
                   onClick={() => setConfig("general", "mode", m.value)}
-                  class={`px-2.5 py-1 rounded-lg text-xs font-medium border whitespace-nowrap ${
+                  class={`px-2.5 py-1 rounded-[7px] text-[12px] font-medium whitespace-nowrap transition ${
                     config.general.mode === m.value
-                      ? "bg-panel border-accent text-ink"
-                      : "bg-panel-subtle border-border text-ink-muted"
+                      ? "bg-white text-label shadow-2xs"
+                      : "text-label-secondary hover:text-label"
                   }`}
                 >
                   {m.label}
@@ -593,43 +597,45 @@ export const App = () => {
             </For>
           </div>
 
-          {/* Editor Sub-tabs */}
-          <div class="shrink-0 px-4 pt-3 pb-2 flex items-center gap-4 border-b border-border bg-canvas">
-            {(
-              [
-                ["basic", "基础配置"],
-                ["balance", `平衡性调整 (${config.adjustments.length})`],
+          {/* Inspector Sub-tabs Segmented Control */}
+          <div class="shrink-0 px-3.5 pt-3 pb-2">
+            <div class="flex p-[3px] rounded-[9px] bg-black/[0.06]">
+              {(
                 [
-                  "diy",
-                  `DIY 新卡 (${
-                    config.newItems.characters.length +
-                    config.newItems.entities.length
-                  })`,
-                ],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                type="button"
-                onClick={() => setEditorTab(key)}
-                class={`pb-2 -mb-2.5 text-xs md:text-sm font-medium border-b-2 transition cursor-pointer ${
-                  editorTab() === key
-                    ? "border-accent text-ink"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+                  ["basic", "基础"],
+                  ["balance", `平衡调整 (${config.adjustments.length})`],
+                  [
+                    "diy",
+                    `DIY 新卡 (${
+                      config.newItems.characters.length +
+                      config.newItems.entities.length
+                    })`,
+                  ],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  type="button"
+                  onClick={() => setEditorTab(key)}
+                  class={`flex-1 py-1 px-2 rounded-[7px] text-[12px] font-medium transition cursor-pointer ${
+                    editorTab() === key
+                      ? "bg-white text-label shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                      : "text-label-secondary hover:text-label"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <Show when={codeWarning()}>
-            <div class="mx-4 mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <div class="mx-3.5 mt-1 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
               {codeWarning()}
             </div>
           </Show>
 
-          {/* Scrollable Form Body */}
-          <div class="flex-1 overflow-y-auto thin-scroll p-4">
+          {/* Scrollable Inset Grouped Form */}
+          <div class="flex-1 overflow-y-auto thin-scroll px-3.5 py-3">
             <Show when={editorTab() === "basic"}>
               <BasicConfigPanel
                 general={config.general}
@@ -681,30 +687,38 @@ export const App = () => {
             </Show>
           </div>
 
-          {/* Sticky Editor Footer */}
-          <div class="shrink-0 px-4 py-2.5 border-t border-border bg-panel flex items-center justify-between gap-2">
+          {/* Quiet Apple Status Footer */}
+          <div class="shrink-0 h-11 px-3.5 border-t border-black/[0.08] bg-white/75 backdrop-blur-md flex items-center justify-between text-[12px]">
             <button
               type="button"
               onClick={() => setConfig(reconcile(EMPTY_STUDIO_CONFIG))}
-              class="text-xs text-ink-faint hover:text-ink transition"
+              class="text-label-secondary hover:text-label transition cursor-pointer"
             >
-              重置默认配置
+              重置默认
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobilePane("preview");
-                void performRender();
-              }}
-              class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium shadow-2xs transition cursor-pointer"
-            >
-              <SparklesIcon class="w-3.5 h-3.5" />
-              <span>{loading() ? "渲染中..." : "立即刷新渲染"}</span>
-            </button>
+            <div class="flex items-center gap-2 text-label-secondary">
+              <span class="tabular-nums">
+                {loading() ? "渲染中…" : "已就绪"}
+              </span>
+              <button
+                type="button"
+                disabled={loading()}
+                onClick={() => {
+                  setMobilePane("preview");
+                  void performRender();
+                }}
+                title="手动刷新渲染"
+                class="w-7 h-7 inline-flex items-center justify-center rounded-[7px] hover:bg-black/[0.06] text-label-secondary hover:text-label disabled:opacity-40 transition cursor-pointer"
+              >
+                <RotateCcwIcon
+                  class={`w-3.5 h-3.5 ${loading() ? "animate-spin" : ""}`}
+                />
+              </button>
+            </div>
           </div>
         </aside>
 
-        {/* Right Interactive Preview Stage */}
+        {/* Right Interactive Canvas Stage */}
         <div
           class={`flex-1 min-w-0 h-full ${
             mobilePane() === "preview" ? "flex" : "hidden md:flex"

@@ -43,55 +43,56 @@ export const CardbackPicker = (props: CardbackPickerProps) => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        class="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg border border-border bg-panel hover:border-border-strong focus:outline-none focus:ring-2 focus:ring-accent/25 transition text-left"
+        class="w-full min-h-[52px] flex items-center justify-between gap-3 px-3.5 py-2 text-left hover:bg-black/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/35 transition cursor-pointer"
       >
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
           <img
             src={cardbackImageUrl(props.value)}
             alt={props.value}
-            class="w-7 h-10 rounded object-cover border border-border bg-stage shrink-0"
+            class="w-7 h-10 rounded-[5px] object-cover border border-black/[0.08] bg-stage shrink-0"
           />
           <div class="min-w-0">
-            <div class="text-sm font-medium text-ink truncate">
+            <div class="text-[14px] font-medium text-label truncate">
               {selectedLabel()}
             </div>
-            <div class="text-xs text-ink-muted font-mono truncate">
+            <div class="text-[11px] text-label-tertiary font-mono truncate">
               {props.value}
             </div>
           </div>
         </div>
-        <ChevronDownIcon
-          class={`w-4 h-4 text-ink-muted shrink-0 transition-transform ${
-            open() ? "rotate-180" : ""
-          }`}
-        />
+        <div class="flex items-center gap-1.5 text-[12px] text-label-secondary shrink-0">
+          <span>卡背</span>
+          <ChevronDownIcon
+            class={`w-4 h-4 text-label-tertiary transition-transform duration-150 ${
+              open() ? "rotate-180 text-apple-blue" : ""
+            }`}
+          />
+        </div>
       </button>
 
       <Show when={open()}>
-        <div class="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl border border-border-strong bg-panel shadow-xl overflow-hidden">
-          <div class="p-2 border-b border-border bg-panel-subtle space-y-2">
-            <div class="flex items-center gap-2 px-2 py-1 rounded-md border border-border bg-panel">
-              <SearchIcon class="w-3.5 h-3.5 text-ink-faint shrink-0" />
+        <div class="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-[14px] border border-black/[0.08] bg-white/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
+          <div class="p-2.5 border-b border-black/[0.06] space-y-2">
+            <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-[8px] bg-black/[0.05]">
+              <SearchIcon class="w-3.5 h-3.5 text-label-tertiary shrink-0" />
               <input
                 type="text"
                 value={query()}
                 onInput={(e) => setQuery(e.currentTarget.value)}
-                placeholder="筛选牌背名称或文件名..."
-                class="w-full text-xs bg-transparent text-ink placeholder:text-ink-faint focus:outline-none"
+                placeholder="搜索卡背名称..."
+                class="w-full text-[12px] bg-transparent text-label placeholder:text-label-tertiary focus:outline-none"
               />
             </div>
-            <div class="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={props.value}
-                onInput={(e) => props.onChange(e.currentTarget.value)}
-                placeholder="自定义牌背名 (如 UI_Gcg_CardBack_NodKrai)"
-                class="w-full text-xs font-mono px-2 py-1 rounded-md border border-border bg-panel text-ink focus:outline-none focus:border-accent"
-              />
-            </div>
+            <input
+              type="text"
+              value={props.value}
+              onInput={(e) => props.onChange(e.currentTarget.value)}
+              placeholder="或输入自定义卡背资源名"
+              class="w-full text-[11px] font-mono px-2.5 py-1.5 apple-input"
+            />
           </div>
 
-          <div class="max-h-72 overflow-y-auto thin-scroll p-2 grid grid-cols-4 gap-2">
+          <div class="max-h-72 overflow-y-auto thin-scroll p-2.5 grid grid-cols-4 gap-2">
             <For each={filtered()}>
               {(item) => {
                 const active = () => item.id === props.value;
@@ -103,19 +104,23 @@ export const CardbackPicker = (props: CardbackPickerProps) => {
                       setOpen(false);
                     }}
                     title={`${item.label} (${item.id})`}
-                    class={`group flex flex-col items-center p-1.5 rounded-lg border transition ${
+                    class={`flex flex-col items-center p-1.5 rounded-[10px] border transition cursor-pointer ${
                       active()
-                        ? "border-accent bg-accent-soft/70 ring-1 ring-accent"
-                        : "border-border/70 hover:border-border-strong hover:bg-panel-subtle"
+                        ? "border-apple-blue bg-apple-blue/8 ring-1 ring-apple-blue"
+                        : "border-transparent hover:bg-black/[0.04]"
                     }`}
                   >
                     <img
                       src={cardbackImageUrl(item.id)}
                       alt={item.label}
                       loading="lazy"
-                      class="w-12 h-[74px] rounded object-cover shadow-xs"
+                      class="w-12 h-[74px] rounded-[5px] object-cover shadow-xs"
                     />
-                    <span class="mt-1 text-[11px] text-ink leading-tight truncate w-full text-center">
+                    <span
+                      class={`mt-1 text-[11px] leading-tight truncate w-full text-center ${
+                        active() ? "text-apple-blue font-medium" : "text-label"
+                      }`}
+                    >
                       {item.label}
                     </span>
                   </button>

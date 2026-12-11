@@ -36,7 +36,7 @@ const CostListEditor = (props: {
 }) => (
   <div class="space-y-1.5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-medium text-ink-muted">费用</span>
+      <span class="text-[12px] text-label-secondary">费用</span>
       <button
         type="button"
         onClick={() =>
@@ -45,9 +45,9 @@ const CostListEditor = (props: {
             { type: "GCG_COST_DICE_SAME", count: 1 },
           ])
         }
-        class="text-xs text-accent hover:underline"
+        class="text-[12px] text-apple-blue hover:underline cursor-pointer"
       >
-        + 添加费用
+        + 添加
       </button>
     </div>
     <For each={props.costs}>
@@ -61,7 +61,7 @@ const CostListEditor = (props: {
               );
               props.onChange(next);
             }}
-            class="flex-1 px-2 py-1 text-xs rounded-md border border-border bg-panel text-ink"
+            class="flex-1 px-2 py-1 text-[12px] rounded-[7px] border border-black/[0.08] bg-white text-label"
           >
             <For each={COST_TYPE_OPTIONS}>
               {(opt) => <option value={opt.value}>{opt.label}</option>}
@@ -80,14 +80,14 @@ const CostListEditor = (props: {
               );
               props.onChange(next);
             }}
-            class="w-16 px-2 py-1 text-xs rounded-md border border-border bg-panel text-ink"
+            class="w-16 px-2 py-1 text-[12px] apple-input text-center"
           />
           <button
             type="button"
             onClick={() =>
               props.onChange(props.costs.filter((_, i) => i !== idx()))
             }
-            class="p-1 text-ink-muted hover:text-red-600"
+            class="p-1 text-label-tertiary hover:text-apple-red cursor-pointer"
           >
             <TrashIcon class="w-3.5 h-3.5" />
           </button>
@@ -107,9 +107,9 @@ const FileImageUploadBtn = (props: {
       <button
         type="button"
         onClick={() => el.click()}
-        class="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-border bg-panel hover:bg-panel-subtle text-xs text-ink shrink-0"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-black/[0.05] hover:bg-black/[0.08] text-[12px] text-label shrink-0 transition cursor-pointer"
       >
-        <UploadIcon class="w-3 h-3" />
+        <UploadIcon class="w-3 h-3 text-label-secondary" />
         <span>{props.label || "上传"}</span>
       </button>
       <input
@@ -229,8 +229,8 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
 
   return (
     <div class="space-y-4">
-      {/* Sub-category switcher */}
-      <div class="flex items-center gap-1 p-1 rounded-xl bg-stage/80 border border-border">
+      {/* Apple Segmented Control */}
+      <div class="flex items-center p-[3px] rounded-[9px] bg-black/[0.06]">
         {(
           [
             ["character", `角色 (${props.newItems.characters.length})`],
@@ -241,10 +241,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
           <button
             type="button"
             onClick={() => setCategory(key)}
-            class={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition ${
+            class={`flex-1 py-1 px-2 rounded-[7px] text-[12px] font-medium transition cursor-pointer ${
               category() === key
-                ? "bg-panel text-ink shadow-2xs"
-                : "text-ink-muted hover:text-ink"
+                ? "bg-white text-label shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                : "text-label-secondary hover:text-label"
             }`}
           >
             {label}
@@ -262,10 +262,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   <button
                     type="button"
                     onClick={() => setSelectedCharIdx(idx())}
-                    class={`px-2.5 py-1 rounded-lg border text-xs font-medium ${
+                    class={`px-2.5 py-1 rounded-[8px] text-[12px] font-medium transition cursor-pointer ${
                       selectedCharIdx() === idx()
-                        ? "border-accent bg-accent-soft text-ink"
-                        : "border-border bg-panel text-ink-muted"
+                        ? "bg-apple-blue text-white"
+                        : "bg-card border border-black/[0.08] text-label-secondary"
                     }`}
                   >
                     {ch.name || `#${ch.id}`}
@@ -276,7 +276,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
             <button
               type="button"
               onClick={addCharacter}
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover shrink-0"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-apple-blue hover:bg-apple-blue-hover text-white text-[12px] font-medium shrink-0 transition cursor-pointer"
             >
               <PlusIcon class="w-3.5 h-3.5" />
               <span>新建角色</span>
@@ -286,7 +286,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
           <Show
             when={curChar()}
             fallback={
-              <div class="rounded-xl border border-dashed border-border p-8 text-center text-xs text-ink-faint">
+              <div class="rounded-[12px] border border-dashed border-black/[0.12] bg-card/60 p-8 text-center text-[12px] text-label-tertiary">
                 暂无 DIY 角色，点击上方「新建角色」创建自定义角色卡
               </div>
             }
@@ -313,19 +313,19 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
               };
 
               return (
-                <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
-                  <div class="flex items-center justify-between border-b border-border/70 pb-2">
-                    <span class="text-sm font-semibold text-ink">
+                <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-3.5 space-y-3">
+                  <div class="flex items-center justify-between border-b border-black/[0.06] pb-2">
+                    <span class="text-[14px] font-semibold text-label">
                       {ch().name} (#{ch().id})
                     </span>
                     <div class="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => props.onPreviewCharacter(ch().id)}
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent-soft text-accent text-xs font-medium hover:bg-amber-100"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-apple-blue/10 text-apple-blue text-[12px] font-medium hover:bg-apple-blue/15 cursor-pointer"
                       >
                         <SparklesIcon class="w-3 h-3" />
-                        <span>立即预览</span>
+                        <span>预览</span>
                       </button>
                       <button
                         type="button"
@@ -335,7 +335,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                           );
                           setSelectedCharIdx(0);
                         }}
-                        class="p-1 rounded text-red-600 hover:bg-red-50"
+                        class="p-1 rounded text-apple-red hover:bg-apple-red/10 cursor-pointer"
                       >
                         <TrashIcon class="w-3.5 h-3.5" />
                       </button>
@@ -344,7 +344,9 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
 
                   <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">ID</label>
+                      <label class="text-[11px] text-label-secondary block mb-1">
+                        ID
+                      </label>
                       <input
                         type="number"
                         value={ch().id}
@@ -353,11 +355,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             id: Number(e.currentTarget.value) || 0,
                           })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         角色名称
                       </label>
                       <input
@@ -366,11 +368,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onInput={(e) =>
                           updateThisChar({ name: e.currentTarget.value })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         生命值 (HP)
                       </label>
                       <input
@@ -381,11 +383,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             hp: Number(e.currentTarget.value) || 0,
                           })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         充能上限
                       </label>
                       <input
@@ -396,11 +398,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             maxEnergy: Number(e.currentTarget.value) || 0,
                           })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         元素
                       </label>
                       <select
@@ -410,15 +412,17 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             elementTag: e.currentTarget.value,
                           })
                         }
-                        class="w-full px-2 py-1.5 text-xs rounded-lg border border-border bg-panel"
+                        class="w-full px-2 py-1.5 text-[12px] rounded-[8px] border border-black/[0.08] bg-sidebar"
                       >
                         <For each={ELEMENT_TAG_KEYS}>
-                          {(t) => <option value={t}>{tagText()[t] || t}</option>}
+                          {(t) => (
+                            <option value={t}>{tagText()[t] || t}</option>
+                          )}
                         </For>
                       </select>
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         武器类型
                       </label>
                       <select
@@ -426,17 +430,19 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onChange={(e) =>
                           updateThisChar({ weaponTag: e.currentTarget.value })
                         }
-                        class="w-full px-2 py-1.5 text-xs rounded-lg border border-border bg-panel"
+                        class="w-full px-2 py-1.5 text-[12px] rounded-[8px] border border-black/[0.08] bg-sidebar"
                       >
                         <For each={WEAPON_TAG_KEYS}>
-                          {(t) => <option value={t}>{tagText()[t] || t}</option>}
+                          {(t) => (
+                            <option value={t}>{tagText()[t] || t}</option>
+                          )}
                         </For>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       阵营 / 额外标签
                     </label>
                     <div class="flex flex-wrap gap-1.5">
@@ -452,10 +458,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                   : [...ch().tags, tag];
                                 updateThisChar({ tags: next });
                               }}
-                              class={`px-2 py-0.5 rounded text-[11px] border transition ${
+                              class={`px-2 py-0.5 rounded-[6px] text-[11px] transition cursor-pointer ${
                                 active()
-                                  ? "border-accent bg-accent-soft text-ink font-medium"
-                                  : "border-border text-ink-muted hover:text-ink"
+                                  ? "bg-apple-blue text-white font-medium"
+                                  : "bg-sidebar text-label-secondary hover:text-label"
                               }`}
                             >
                               {tagText()[tag] || tag}
@@ -467,7 +473,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       卡面图片 URL 或本地上传
                     </label>
                     <div class="flex items-center gap-2">
@@ -478,7 +484,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                           updateThisChar({ cardFaceUrl: e.currentTarget.value })
                         }
                         placeholder="https://... 或 data:image/png;base64,..."
-                        class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50"
+                        class="flex-1 px-2.5 py-1.5 text-[12px] font-mono apple-input"
                       />
                       <FileImageUploadBtn
                         onLoaded={(url) => updateThisChar({ cardFaceUrl: url })}
@@ -487,7 +493,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       角色故事
                     </label>
                     <textarea
@@ -496,14 +502,13 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                       onInput={(e) =>
                         updateThisChar({ storyText: e.currentTarget.value })
                       }
-                      class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-panel-subtle/50"
+                      class="w-full px-2.5 py-1.5 text-[12px] apple-input"
                     />
                   </div>
 
-                  {/* Skills */}
-                  <div class="pt-2 border-t border-border/70 space-y-2.5">
+                  <div class="pt-2 border-t border-black/[0.06] space-y-2.5">
                     <div class="flex items-center justify-between">
-                      <span class="text-xs font-semibold text-ink-muted">
+                      <span class="text-[12px] font-medium text-label-secondary">
                         技能列表 ({ch().skills.length})
                       </span>
                       <button
@@ -522,7 +527,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             ],
                           })
                         }
-                        class="text-xs text-accent hover:underline"
+                        class="text-[12px] text-apple-blue hover:underline cursor-pointer"
                       >
                         + 添加技能
                       </button>
@@ -530,9 +535,9 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
 
                     <For each={ch().skills}>
                       {(sk, sIdx) => (
-                        <div class="rounded-lg border border-border bg-panel-subtle/60 p-3 space-y-2">
+                        <div class="rounded-[10px] border border-black/[0.06] bg-sidebar/70 p-3 space-y-2">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-medium text-ink">
+                            <span class="text-[12px] font-medium text-label">
                               技能 #{sIdx() + 1} · {sk.name}
                             </span>
                             <button
@@ -544,7 +549,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                   ),
                                 })
                               }
-                              class="text-ink-muted hover:text-red-600"
+                              class="text-label-tertiary hover:text-apple-red cursor-pointer"
                             >
                               <TrashIcon class="w-3.5 h-3.5" />
                             </button>
@@ -559,7 +564,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                 })
                               }
                               placeholder="ID"
-                              class="px-2 py-1 text-xs rounded border border-border bg-panel"
+                              class="px-2 py-1 text-[12px] rounded-[7px] border border-black/[0.08] bg-white"
                             />
                             <input
                               type="text"
@@ -570,7 +575,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                 })
                               }
                               placeholder="技能名"
-                              class="px-2 py-1 text-xs rounded border border-border bg-panel"
+                              class="px-2 py-1 text-[12px] rounded-[7px] border border-black/[0.08] bg-white"
                             />
                             <select
                               value={sk.type}
@@ -579,7 +584,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                   type: e.currentTarget.value,
                                 })
                               }
-                              class="px-2 py-1 text-xs rounded border border-border bg-panel"
+                              class="px-2 py-1 text-[12px] rounded-[7px] border border-black/[0.08] bg-white"
                             >
                               <For each={SKILL_TYPE_KEYS}>
                                 {(t) => (
@@ -598,7 +603,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                 })
                               }
                               placeholder="技能图标 URL 或上传（可选）"
-                              class="flex-1 px-2 py-1 text-xs font-mono rounded border border-border bg-panel"
+                              class="flex-1 px-2 py-1 text-[12px] font-mono rounded-[7px] border border-black/[0.08] bg-white"
                             />
                             <FileImageUploadBtn
                               onLoaded={(url) =>
@@ -621,7 +626,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                               })
                             }
                             placeholder="技能描述（支持 $[K101]、{SPRITE_PRESET#1108}、<b> 等标记）"
-                            class="w-full px-2 py-1.5 text-xs font-mono rounded border border-border bg-panel"
+                            class="w-full px-2.5 py-1.5 text-[12px] font-mono rounded-[8px] border border-black/[0.08] bg-white"
                           />
                         </div>
                       )}
@@ -644,10 +649,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   <button
                     type="button"
                     onClick={() => setSelectedEntIdx(idx())}
-                    class={`px-2.5 py-1 rounded-lg border text-xs font-medium ${
+                    class={`px-2.5 py-1 rounded-[8px] text-[12px] font-medium transition cursor-pointer ${
                       selectedEntIdx() === idx()
-                        ? "border-accent bg-accent-soft text-ink"
-                        : "border-border bg-panel text-ink-muted"
+                        ? "bg-apple-blue text-white"
+                        : "bg-card border border-black/[0.08] text-label-secondary"
                     }`}
                   >
                     {ent.name || `#${ent.id}`}
@@ -658,7 +663,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
             <button
               type="button"
               onClick={addEntity}
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover shrink-0"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-apple-blue hover:bg-apple-blue-hover text-white text-[12px] font-medium shrink-0 transition cursor-pointer"
             >
               <PlusIcon class="w-3.5 h-3.5" />
               <span>新建行动牌 / 实体</span>
@@ -668,7 +673,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
           <Show
             when={curEnt()}
             fallback={
-              <div class="rounded-xl border border-dashed border-border p-8 text-center text-xs text-ink-faint">
+              <div class="rounded-[12px] border border-dashed border-black/[0.12] bg-card/60 p-8 text-center text-[12px] text-label-tertiary">
                 暂无 DIY 行动牌 / 衍生物，点击上方按钮新建
               </div>
             }
@@ -683,19 +688,19 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
               };
 
               return (
-                <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
-                  <div class="flex items-center justify-between border-b border-border/70 pb-2">
-                    <span class="text-sm font-semibold text-ink">
+                <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-3.5 space-y-3">
+                  <div class="flex items-center justify-between border-b border-black/[0.06] pb-2">
+                    <span class="text-[14px] font-semibold text-label">
                       {ent().name} (#{ent().id})
                     </span>
                     <div class="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => props.onPreviewActionCard(ent().id)}
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent-soft text-accent text-xs font-medium hover:bg-amber-100"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-apple-blue/10 text-apple-blue text-[12px] font-medium hover:bg-apple-blue/15 cursor-pointer"
                       >
                         <SparklesIcon class="w-3 h-3" />
-                        <span>立即预览</span>
+                        <span>预览</span>
                       </button>
                       <button
                         type="button"
@@ -705,7 +710,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                           );
                           setSelectedEntIdx(0);
                         }}
-                        class="p-1 rounded text-red-600 hover:bg-red-50"
+                        class="p-1 rounded text-apple-red hover:bg-apple-red/10 cursor-pointer"
                       >
                         <TrashIcon class="w-3.5 h-3.5" />
                       </button>
@@ -714,7 +719,9 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
 
                   <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">ID</label>
+                      <label class="text-[11px] text-label-secondary block mb-1">
+                        ID
+                      </label>
                       <input
                         type="number"
                         value={ent().id}
@@ -723,11 +730,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             id: Number(e.currentTarget.value) || 0,
                           })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         名称
                       </label>
                       <input
@@ -736,11 +743,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onInput={(e) =>
                           updateThisEnt({ name: e.currentTarget.value })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         类型
                       </label>
                       <select
@@ -748,15 +755,17 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onChange={(e) =>
                           updateThisEnt({ type: e.currentTarget.value })
                         }
-                        class="w-full px-2 py-1.5 text-xs rounded-lg border border-border bg-panel"
+                        class="w-full px-2 py-1.5 text-[12px] rounded-[8px] border border-black/[0.08] bg-sidebar"
                       >
                         <For each={ENTITY_TYPE_KEYS}>
-                          {(t) => <option value={t}>{tagText()[t] || t}</option>}
+                          {(t) => (
+                            <option value={t}>{tagText()[t] || t}</option>
+                          )}
                         </For>
                       </select>
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         关联角色 ID（可选）
                       </label>
                       <input
@@ -770,13 +779,13 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                           })
                         }
                         placeholder="留空则不关联"
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       卡面图片 URL（行动牌）或上传
                     </label>
                     <div class="flex items-center gap-2">
@@ -786,7 +795,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onInput={(e) =>
                           updateThisEnt({ cardFaceUrl: e.currentTarget.value })
                         }
-                        class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50"
+                        class="flex-1 px-2.5 py-1.5 text-[12px] font-mono apple-input"
                       />
                       <FileImageUploadBtn
                         onLoaded={(url) => updateThisEnt({ cardFaceUrl: url })}
@@ -795,7 +804,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       图标 URL（衍生物）或上传
                     </label>
                     <div class="flex items-center gap-2">
@@ -805,7 +814,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onInput={(e) =>
                           updateThisEnt({ buffIconUrl: e.currentTarget.value })
                         }
-                        class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50"
+                        class="flex-1 px-2.5 py-1.5 text-[12px] font-mono apple-input"
                       />
                       <FileImageUploadBtn
                         onLoaded={(url) => updateThisEnt({ buffIconUrl: url })}
@@ -814,7 +823,9 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   </div>
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">标签</label>
+                    <label class="text-[11px] text-label-secondary block mb-1">
+                      标签
+                    </label>
                     <div class="flex flex-wrap gap-1.5">
                       <For each={ACTION_CARD_TAG_KEYS}>
                         {(tag) => {
@@ -828,10 +839,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                                   : [...ent().tags, tag];
                                 updateThisEnt({ tags: next });
                               }}
-                              class={`px-2 py-0.5 rounded text-[11px] border ${
+                              class={`px-2 py-0.5 rounded-[6px] text-[11px] transition cursor-pointer ${
                                 active()
-                                  ? "border-accent bg-accent-soft text-ink font-medium"
-                                  : "border-border text-ink-muted"
+                                  ? "bg-apple-blue text-white font-medium"
+                                  : "bg-sidebar text-label-secondary hover:text-label"
                               }`}
                             >
                               {tagText()[tag] || tag}
@@ -848,14 +859,16 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   />
 
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">描述</label>
+                    <label class="text-[11px] text-label-secondary block mb-1">
+                      描述
+                    </label>
                     <textarea
                       rows={3}
                       value={ent().rawDescription}
                       onInput={(e) =>
                         updateThisEnt({ rawDescription: e.currentTarget.value })
                       }
-                      class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50"
+                      class="w-full px-2.5 py-1.5 text-[12px] font-mono apple-input"
                     />
                   </div>
                 </div>
@@ -875,10 +888,10 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                   <button
                     type="button"
                     onClick={() => setSelectedKwIdx(idx())}
-                    class={`px-2.5 py-1 rounded-lg border text-xs font-medium ${
+                    class={`px-2.5 py-1 rounded-[8px] text-[12px] font-medium transition cursor-pointer ${
                       selectedKwIdx() === idx()
-                        ? "border-accent bg-accent-soft text-ink"
-                        : "border-border bg-panel text-ink-muted"
+                        ? "bg-apple-blue text-white"
+                        : "bg-card border border-black/[0.08] text-label-secondary"
                     }`}
                   >
                     {kw.name || `#${kw.id}`}
@@ -889,7 +902,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
             <button
               type="button"
               onClick={addKeyword}
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover shrink-0"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-apple-blue hover:bg-apple-blue-hover text-white text-[12px] font-medium shrink-0 transition cursor-pointer"
             >
               <PlusIcon class="w-3.5 h-3.5" />
               <span>新建关键词</span>
@@ -899,8 +912,8 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
           <Show
             when={curKw()}
             fallback={
-              <div class="rounded-xl border border-dashed border-border p-8 text-center text-xs text-ink-faint">
-                暂无自定义关键词（可在技能描述中以 $[K9001] 引用）
+              <div class="rounded-[12px] border border-dashed border-black/[0.12] bg-card/60 p-8 text-center text-[12px] text-label-tertiary">
+                暂无自定义关键词（可在描述中以 $[K9001] 引用）
               </div>
             }
           >
@@ -913,9 +926,9 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                 });
               };
               return (
-                <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
+                <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-3.5 space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="text-sm font-semibold text-ink">
+                    <span class="text-[14px] font-semibold text-label">
                       {kw().name} ($[K{Math.abs(kw().id)}])
                     </span>
                     <button
@@ -926,14 +939,16 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         );
                         setSelectedKwIdx(0);
                       }}
-                      class="p-1 text-red-600 hover:bg-red-50 rounded"
+                      class="p-1 text-apple-red hover:bg-apple-red/10 rounded cursor-pointer"
                     >
                       <TrashIcon class="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">ID</label>
+                      <label class="text-[11px] text-label-secondary block mb-1">
+                        ID
+                      </label>
                       <input
                         type="number"
                         value={kw().id}
@@ -942,11 +957,11 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                             id: Number(e.currentTarget.value) || 0,
                           })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                     <div>
-                      <label class="text-xs text-ink-muted block mb-1">
+                      <label class="text-[11px] text-label-secondary block mb-1">
                         关键词名称
                       </label>
                       <input
@@ -955,12 +970,12 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                         onInput={(e) =>
                           updateThisKw({ name: e.currentTarget.value })
                         }
-                        class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50"
+                        class="w-full px-2.5 py-1.5 text-[13px] apple-input"
                       />
                     </div>
                   </div>
                   <div>
-                    <label class="text-xs text-ink-muted block mb-1">
+                    <label class="text-[11px] text-label-secondary block mb-1">
                       关键词解释描述
                     </label>
                     <textarea
@@ -969,7 +984,7 @@ export const DiyEditorPanel = (props: DiyEditorPanelProps) => {
                       onInput={(e) =>
                         updateThisKw({ rawDescription: e.currentTarget.value })
                       }
-                      class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50"
+                      class="w-full px-2.5 py-1.5 text-[12px] font-mono apple-input"
                     />
                   </div>
                 </div>

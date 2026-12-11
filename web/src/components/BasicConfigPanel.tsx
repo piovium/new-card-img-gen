@@ -19,17 +19,19 @@ interface BasicConfigPanelProps {
   onOpenTab: (tab: "basic" | "balance" | "diy") => void;
 }
 
-const ToggleRow = (props: {
+const AppleSwitchRow = (props: {
   label: string;
   desc?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) => (
-  <label class="flex items-center justify-between gap-3 py-1.5 cursor-pointer select-none">
-    <div>
-      <div class="text-sm font-medium text-ink">{props.label}</div>
+  <label class="min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2 cursor-pointer select-none">
+    <div class="min-w-0">
+      <div class="text-[14px] text-label leading-snug">{props.label}</div>
       <Show when={props.desc}>
-        <div class="text-xs text-ink-faint">{props.desc}</div>
+        <div class="text-[11px] text-label-tertiary leading-tight mt-0.5">
+          {props.desc}
+        </div>
       </Show>
     </div>
     <button
@@ -37,17 +39,23 @@ const ToggleRow = (props: {
       role="switch"
       aria-checked={props.checked}
       onClick={() => props.onChange(!props.checked)}
-      class={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors ${
-        props.checked ? "bg-accent" : "bg-border-strong"
+      class={`relative inline-flex h-[26px] w-[42px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/40 cursor-pointer ${
+        props.checked ? "bg-apple-green" : "bg-[#e5e5ea]"
       }`}
     >
       <span
-        class={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition ${
-          props.checked ? "translate-x-4" : "translate-x-0"
+        class={`pointer-events-none inline-block h-[22px] w-[22px] transform rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.22)] transition-transform duration-200 ${
+          props.checked ? "translate-x-[16px]" : "translate-x-0"
         }`}
       />
     </button>
   </label>
+);
+
+const SectionHeader = (props: { title: string }) => (
+  <div class="px-3 mb-1.5 text-[12px] font-medium text-label-secondary">
+    {props.title}
+  </div>
 );
 
 export const BasicConfigPanel = (props: BasicConfigPanelProps) => {
@@ -131,156 +139,142 @@ export const BasicConfigPanel = (props: BasicConfigPanelProps) => {
   };
 
   return (
-    <div class="space-y-4">
+    <div class="space-y-5">
       {/* 1. Target Card Section */}
-      <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
-        <div class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          目标卡牌
-        </div>
-
-        <Show when={props.general.mode === "character"}>
-          <div class="space-y-1.5">
-            <label class="text-xs font-medium text-ink-muted block">
-              选择角色（支持中英文搜索或输入 ID）
-            </label>
+      <div>
+        <SectionHeader title="目标卡牌" />
+        <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <Show when={props.general.mode === "character"}>
             <CardPicker
               value={props.general.characterId}
               items={characterItems()}
-              placeholder="输入角色 ID"
+              placeholder="选择角色或输入 ID"
               onChange={(id) => props.onUpdateGeneral("characterId", id)}
             />
-          </div>
-        </Show>
+          </Show>
 
-        <Show when={props.general.mode === "singleActionCard"}>
-          <div class="space-y-1.5">
-            <label class="text-xs font-medium text-ink-muted block">
-              选择行动卡（支持中英文搜索或输入 ID）
-            </label>
+          <Show when={props.general.mode === "singleActionCard"}>
             <CardPicker
               value={props.general.actionCardId}
               items={actionCardItems()}
-              placeholder="输入行动牌 ID"
+              placeholder="选择行动牌或输入 ID"
               onChange={(id) => props.onUpdateGeneral("actionCardId", id)}
             />
-          </div>
-        </Show>
+          </Show>
 
-        <Show when={props.general.mode === "versionedActionCards"}>
-          <div class="space-y-2.5">
-            <ToggleRow
-              label="包含天赋牌"
-              checked={props.general.includeTalent}
-              onChange={(v) => props.onUpdateGeneral("includeTalent", v)}
-            />
-            <Show
-              when={props.general.version.startsWith("v")}
-              fallback={
-                <div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
-                  请在顶部将版本切换为具体版本号（如 v5.x.0），即可筛选该版本新增行动牌。
-                </div>
-              }
-            >
-              <div class="flex items-center justify-between text-xs text-ink-muted">
-                <span>共 {versionedCards().length} 张新增行动牌</span>
-                <div class="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAllVersioned(true)}
-                    class="text-accent hover:underline"
-                  >
-                    全选
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAllVersioned(false)}
-                    class="text-ink-muted hover:underline"
-                  >
-                    清空
-                  </button>
-                </div>
-              </div>
-              <div class="max-h-56 overflow-y-auto thin-scroll rounded-lg border border-border divide-y divide-border/60">
-                <For
-                  each={versionedCards()}
-                  fallback={
-                    <div class="p-4 text-center text-xs text-ink-faint">
-                      该版本暂无匹配行动牌
+          <Show when={props.general.mode === "versionedActionCards"}>
+            <div class="divide-y divide-black/[0.06]">
+              <AppleSwitchRow
+                label="包含天赋牌"
+                checked={props.general.includeTalent}
+                onChange={(v) => props.onUpdateGeneral("includeTalent", v)}
+              />
+              <Show
+                when={props.general.version.startsWith("v")}
+                fallback={
+                  <div class="px-3.5 py-3 text-[12px] text-[#b25000] bg-[#fff9f0] rounded-b-[12px]">
+                    请在顶部将版本切换为具体版本号（如 v5.x.0），以筛选该版本新增行动牌。
+                  </div>
+                }
+              >
+                <div class="p-3 space-y-2">
+                  <div class="flex items-center justify-between text-[12px] text-label-secondary">
+                    <span>共 {versionedCards().length} 张新增行动牌</span>
+                    <div class="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setAllVersioned(true)}
+                        class="text-apple-blue hover:underline cursor-pointer"
+                      >
+                        全选
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAllVersioned(false)}
+                        class="text-label-secondary hover:underline cursor-pointer"
+                      >
+                        清空
+                      </button>
                     </div>
-                  }
-                >
-                  {(ac, idx) => (
-                    <label class="flex items-center gap-2.5 px-3 py-2 hover:bg-panel-subtle cursor-pointer text-sm">
-                      <input
-                        type="checkbox"
-                        checked={isSelectedAt(idx())}
-                        onChange={() => toggleVersionedCard(idx())}
-                        class="accent-accent rounded"
-                      />
-                      <span class="flex-1 truncate text-ink">{ac.name}</span>
-                      <span class="text-xs font-mono text-ink-faint">
-                        #{ac.id}
-                      </span>
-                    </label>
-                  )}
-                </For>
-              </div>
-            </Show>
-          </div>
-        </Show>
-
-        <Show when={props.general.mode === "balanceAdjustment"}>
-          <div class="flex items-center justify-between gap-2 rounded-lg bg-panel-subtle border border-border px-3 py-2.5">
-            <div class="text-xs text-ink-muted">
-              当前处于平衡性调整总览模式，调整条目可在「平衡性调整」标签页编辑。
+                  </div>
+                  <div class="max-h-56 overflow-y-auto thin-scroll rounded-[8px] border border-black/[0.06] divide-y divide-black/[0.05]">
+                    <For
+                      each={versionedCards()}
+                      fallback={
+                        <div class="p-4 text-center text-[12px] text-label-tertiary">
+                          该版本暂无匹配行动牌
+                        </div>
+                      }
+                    >
+                      {(ac, idx) => (
+                        <label class="min-h-[38px] flex items-center gap-2.5 px-3 py-1.5 hover:bg-black/[0.02] cursor-pointer text-[13px]">
+                          <input
+                            type="checkbox"
+                            checked={isSelectedAt(idx())}
+                            onChange={() => toggleVersionedCard(idx())}
+                            class="accent-apple-blue rounded"
+                          />
+                          <span class="flex-1 truncate text-label">
+                            {ac.name}
+                          </span>
+                          <span class="text-[11px] font-mono text-label-tertiary">
+                            #{ac.id}
+                          </span>
+                        </label>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </Show>
             </div>
-            <button
-              type="button"
-              onClick={() => props.onOpenTab("balance")}
-              class="px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium shrink-0 hover:bg-accent-hover transition"
-            >
-              去编辑
-            </button>
-          </div>
-        </Show>
+          </Show>
+
+          <Show when={props.general.mode === "balanceAdjustment"}>
+            <div class="min-h-[52px] flex items-center justify-between gap-3 px-3.5 py-2.5">
+              <div class="text-[13px] text-label-secondary">
+                在「平衡调整」标签页编辑对照条目
+              </div>
+              <button
+                type="button"
+                onClick={() => props.onOpenTab("balance")}
+                class="px-3 py-1 rounded-full bg-apple-blue text-white text-[12px] font-medium shrink-0 hover:bg-apple-blue-hover transition cursor-pointer"
+              >
+                去编辑
+              </button>
+            </div>
+          </Show>
+        </div>
       </div>
 
       {/* 2. Appearance & Options */}
-      <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
-        <div class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          外观与排版
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="text-xs font-medium text-ink-muted block">卡背款式</label>
+      <div>
+        <SectionHeader title="外观与排版" />
+        <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
           <CardbackPicker
             value={props.general.cardbackImage}
             onChange={(val) => props.onUpdateGeneral("cardbackImage", val)}
           />
-        </div>
-
-        <div class="pt-1 divide-y divide-border/60">
-          <ToggleRow
+          <AppleSwitchRow
             label="显示卡牌 ID"
             checked={props.general.displayId}
             onChange={(v) => props.onUpdateGeneral("displayId", v)}
           />
           <Show when={props.general.mode === "character"}>
-            <ToggleRow
+            <AppleSwitchRow
               label="显示角色故事"
               checked={props.general.displayStory}
               onChange={(v) => props.onUpdateGeneral("displayStory", v)}
             />
           </Show>
-          <ToggleRow
+          <AppleSwitchRow
             label="镜像行动牌交错方向"
-            desc="翻转衍生物 / 衍生行动牌的左右排列顺序"
+            desc="翻转衍生物与关联行动牌的左右排序"
             checked={props.general.mirroredLayout}
             onChange={(v) => props.onUpdateGeneral("mirroredLayout", v)}
           />
-          <ToggleRow
-            label="调试模式 (显示实现代码)"
-            desc="拉取并附带技能 / 实体脚本逻辑区块"
+          <AppleSwitchRow
+            label="调试实现代码"
+            desc="附带技能与实体逻辑脚本区块"
             checked={props.general.debug}
             onChange={(v) => props.onUpdateGeneral("debug", v)}
           />
@@ -288,86 +282,101 @@ export const BasicConfigPanel = (props: BasicConfigPanelProps) => {
       </div>
 
       {/* 3. Attribution & Watermark */}
-      <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
-        <div class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          署名与水印
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-xs font-medium text-ink-muted block" for="cfg-author">
-            左下角署名文字
-          </label>
-          <input
-            id="cfg-author"
-            type="text"
-            value={props.general.authorName}
-            onInput={(e) =>
-              props.onUpdateGeneral("authorName", e.currentTarget.value)
-            }
-            placeholder="留空则默认显示版本与语言水印"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50 text-ink focus:outline-none focus:border-accent"
-          />
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-xs font-medium text-ink-muted block" for="cfg-watermark">
-            斜向背景水印文本
-          </label>
-          <input
-            id="cfg-watermark"
-            type="text"
-            value={props.general.watermarkText}
-            onInput={(e) =>
-              props.onUpdateGeneral("watermarkText", e.currentTarget.value)
-            }
-            placeholder="可选，如 测试预览 / 请勿外传"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-border bg-panel-subtle/50 text-ink focus:outline-none focus:border-accent"
-          />
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="text-xs font-medium text-ink-muted block">
-            右下角标图（支持 URL 或本地图片上传）
-          </label>
-          <div class="flex items-center gap-2">
-            <div class="w-10 h-10 rounded-lg border border-border bg-panel-subtle flex items-center justify-center overflow-hidden shrink-0">
-              <Show
-                when={props.general.authorImageUrl}
-                fallback={<span class="text-[10px] text-ink-faint">无</span>}
-              >
-                {(url) => (
-                  <img src={url()} alt="" class="max-w-full max-h-full object-contain" />
-                )}
-              </Show>
-            </div>
+      <div>
+        <SectionHeader title="署名与水印" />
+        <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-black/[0.06]">
+          <div class="min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2">
+            <label
+              class="text-[14px] text-label shrink-0"
+              for="cfg-author"
+            >
+              左下署名
+            </label>
             <input
+              id="cfg-author"
               type="text"
-              value={props.general.authorImageUrl}
+              value={props.general.authorName}
               onInput={(e) =>
-                props.onUpdateGeneral("authorImageUrl", e.currentTarget.value)
+                props.onUpdateGeneral("authorName", e.currentTarget.value)
               }
-              placeholder="图片 URL 或 Data URI"
-              class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-border bg-panel-subtle/50 text-ink focus:outline-none focus:border-accent"
+              placeholder="留空则显示版本水印"
+              class="w-52 px-2.5 py-1.5 text-[13px] text-right apple-input"
             />
-            <button
-              type="button"
-              onClick={() => fileInputEl.click()}
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-panel hover:bg-panel-subtle text-xs text-ink shrink-0"
-              title="上传本地图片"
+          </div>
+
+          <div class="min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2">
+            <label
+              class="text-[14px] text-label shrink-0"
+              for="cfg-watermark"
             >
-              <UploadIcon class="w-3.5 h-3.5" />
-              <span>上传</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                props.onUpdateGeneral("authorImageUrl", `${BASE_URL}vite.svg`)
+              背景水印
+            </label>
+            <input
+              id="cfg-watermark"
+              type="text"
+              value={props.general.watermarkText}
+              onInput={(e) =>
+                props.onUpdateGeneral("watermarkText", e.currentTarget.value)
               }
-              class="p-1.5 rounded-lg border border-border bg-panel hover:bg-panel-subtle text-ink-muted shrink-0"
-              title="恢复默认图标"
-            >
-              <RotateCcwIcon class="w-3.5 h-3.5" />
-            </button>
+              placeholder="可选斜向水印文本"
+              class="w-52 px-2.5 py-1.5 text-[13px] text-right apple-input"
+            />
+          </div>
+
+          <div class="p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[14px] text-label">右下角标图</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => fileInputEl.click()}
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-black/[0.05] hover:bg-black/[0.08] text-[12px] font-medium text-label transition cursor-pointer"
+                >
+                  <UploadIcon class="w-3.5 h-3.5 text-label-secondary" />
+                  <span>上传</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    props.onUpdateGeneral(
+                      "authorImageUrl",
+                      `${BASE_URL}vite.svg`,
+                    )
+                  }
+                  class="p-1.5 rounded-[7px] bg-black/[0.05] hover:bg-black/[0.08] text-label-secondary transition cursor-pointer"
+                  title="恢复默认"
+                >
+                  <RotateCcwIcon class="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-[8px] border border-black/[0.08] bg-sidebar flex items-center justify-center overflow-hidden shrink-0">
+                <Show
+                  when={props.general.authorImageUrl}
+                  fallback={
+                    <span class="text-[10px] text-label-tertiary">无</span>
+                  }
+                >
+                  {(url) => (
+                    <img
+                      src={url()}
+                      alt=""
+                      class="max-w-full max-h-full object-contain"
+                    />
+                  )}
+                </Show>
+              </div>
+              <input
+                type="text"
+                value={props.general.authorImageUrl}
+                onInput={(e) =>
+                  props.onUpdateGeneral("authorImageUrl", e.currentTarget.value)
+                }
+                placeholder="图片 URL 或 Data URI"
+                class="flex-1 px-2.5 py-1.5 text-[12px] font-mono apple-input"
+              />
+            </div>
             <input
               ref={fileInputEl}
               type="file"

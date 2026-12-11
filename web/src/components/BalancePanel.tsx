@@ -80,7 +80,10 @@ export const BalancePanel = (props: BalancePanelProps) => {
 
   const currentAdj = () => props.adjustments[selectedIdx()];
 
-  const updateAdj = (idx: number, updater: (a: AdjustmentData) => AdjustmentData) => {
+  const updateAdj = (
+    idx: number,
+    updater: (a: AdjustmentData) => AdjustmentData,
+  ) => {
     const next = props.adjustments.map((item, i) =>
       i === idx ? updater(structuredClone(item)) : item,
     );
@@ -176,33 +179,33 @@ export const BalancePanel = (props: BalancePanelProps) => {
 
   return (
     <div class="space-y-4">
-      <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-3">
+      <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-            调整卡牌列表 ({props.adjustments.length})
+          <div class="text-[12px] font-medium text-label-secondary">
+            调整卡牌 ({props.adjustments.length})
           </div>
           <div class="flex items-center gap-1.5">
             <button
               type="button"
               onClick={sortCards}
-              class="px-2 py-1 rounded-md border border-border text-xs text-ink-muted hover:text-ink hover:bg-panel-subtle"
+              class="px-2 py-1 rounded-[7px] bg-black/[0.05] hover:bg-black/[0.08] text-[12px] text-label-secondary hover:text-label transition cursor-pointer"
             >
-              按 ID 排序
+              排序
             </button>
             <button
               type="button"
               onClick={props.onPreviewBalance}
-              class="px-2.5 py-1 rounded-md bg-accent-soft text-accent text-xs font-medium hover:bg-amber-100"
+              class="px-2.5 py-1 rounded-[7px] bg-apple-blue/10 hover:bg-apple-blue/15 text-apple-blue text-[12px] font-medium transition cursor-pointer"
             >
-              切换至总览预览
+              预览总览
             </button>
             <button
               type="button"
               onClick={addCard}
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-apple-blue hover:bg-apple-blue-hover text-white text-[12px] font-medium transition cursor-pointer"
             >
               <PlusIcon class="w-3.5 h-3.5" />
-              <span>新增卡牌</span>
+              <span>新增</span>
             </button>
           </div>
         </div>
@@ -210,8 +213,8 @@ export const BalancePanel = (props: BalancePanelProps) => {
         <Show
           when={props.adjustments.length > 0}
           fallback={
-            <div class="py-6 text-center text-xs text-ink-faint border border-dashed border-border rounded-lg">
-              暂无平衡性调整条目，点击右上角「新增卡牌」开始制作对比图
+            <div class="py-6 text-center text-[12px] text-label-tertiary border border-dashed border-black/[0.1] rounded-[10px]">
+              暂无调整条目，点击右上角「新增」开始制作对比图
             </div>
           }
         >
@@ -225,10 +228,10 @@ export const BalancePanel = (props: BalancePanelProps) => {
                   <button
                     type="button"
                     onClick={() => setSelectedIdx(idx())}
-                    class={`px-2.5 py-1 rounded-lg border text-xs font-medium transition ${
+                    class={`px-2.5 py-1 rounded-[8px] text-[12px] font-medium transition cursor-pointer ${
                       active()
-                        ? "border-accent bg-accent-soft text-ink"
-                        : "border-border bg-panel-subtle text-ink-muted hover:text-ink"
+                        ? "bg-apple-blue text-white shadow-2xs"
+                        : "bg-sidebar text-label-secondary hover:text-label hover:bg-black/[0.06]"
                     }`}
                   >
                     {name()} ({adj.adjustment.length})
@@ -244,38 +247,39 @@ export const BalancePanel = (props: BalancePanelProps) => {
         {(adj) => {
           const idx = () => selectedIdx();
           return (
-            <div class="rounded-xl border border-border bg-panel p-4 shadow-2xs space-y-4">
-              <div class="flex items-center justify-between gap-2 pb-2 border-b border-border/70">
-                <div class="text-sm font-semibold text-ink">
+            <div class="rounded-[12px] bg-card border border-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-3.5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.06]">
+                <div class="text-[14px] font-semibold text-label">
                   {cardNames().get(Number(adj().id)) || `卡牌 #${adj().id}`}
                 </div>
                 <button
                   type="button"
                   onClick={() => removeCard(idx())}
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-red-600 hover:bg-red-50"
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-[7px] text-[12px] text-apple-red hover:bg-apple-red/10 transition cursor-pointer"
                 >
                   <TrashIcon class="w-3.5 h-3.5" />
-                  <span>移除该卡</span>
+                  <span>移除</span>
                 </button>
               </div>
 
-              <div class="grid grid-cols-[1fr_92px] gap-3">
-                <div class="space-y-1">
-                  <label class="text-xs font-medium text-ink-muted block">
-                    卡牌 ID / 选择卡牌
+              <div class="space-y-3">
+                <div>
+                  <label class="text-[12px] text-label-secondary block mb-1">
+                    卡牌选择
                   </label>
-                  <CardPicker
-                    value={Number(adj().id) || 0}
-                    items={allCardItems()}
-                    onChange={(id) =>
-                      updateAdj(idx(), (cur) => ({ ...cur, id }))
-                    }
-                  />
+                  <div class="rounded-[10px] border border-black/[0.08] bg-sidebar/50">
+                    <CardPicker
+                      value={Number(adj().id) || 0}
+                      items={allCardItems()}
+                      onChange={(id) =>
+                        updateAdj(idx(), (cur) => ({ ...cur, id }))
+                      }
+                    />
+                  </div>
                 </div>
-                <div class="space-y-1">
-                  <label class="text-xs font-medium text-ink-muted block">
-                    立绘 Y 偏移
-                  </label>
+
+                <div class="flex items-center justify-between gap-3">
+                  <label class="text-[13px] text-label">立绘 Y 轴偏移</label>
                   <input
                     type="number"
                     value={adj().offset}
@@ -285,24 +289,23 @@ export const BalancePanel = (props: BalancePanelProps) => {
                         offset: Number(e.currentTarget.value) || 0,
                       }))
                     }
-                    class="w-full px-2.5 py-2 text-sm rounded-lg border border-border bg-panel-subtle/50 text-ink focus:outline-none focus:border-accent"
+                    class="w-24 px-2.5 py-1.5 text-[13px] text-right apple-input"
                   />
                 </div>
               </div>
 
-              {/* Adjustment records */}
-              <div class="space-y-3">
+              <div class="space-y-2.5 pt-2 border-t border-black/[0.06]">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                    调整项 ({adj().adjustment.length})
+                  <span class="text-[12px] font-medium text-label-secondary">
+                    调整明细 ({adj().adjustment.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => addRecord(idx())}
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border text-xs font-medium text-ink hover:bg-panel-subtle"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] bg-black/[0.05] hover:bg-black/[0.08] text-[12px] font-medium text-label transition cursor-pointer"
                   >
                     <PlusIcon class="w-3.5 h-3.5" />
-                    <span>添加调整项</span>
+                    <span>添加项</span>
                   </button>
                 </div>
 
@@ -310,17 +313,17 @@ export const BalancePanel = (props: BalancePanelProps) => {
                   {(rec, recIdx) => {
                     const key = () => `${idx()}:${recIdx()}`;
                     return (
-                      <div class="rounded-lg border border-border bg-panel-subtle/60 p-3 space-y-2.5">
+                      <div class="rounded-[10px] border border-black/[0.06] bg-sidebar/60 p-3 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-xs font-mono text-ink-muted">
-                            调整 #{recIdx() + 1}
+                          <span class="text-[11px] font-mono text-label-tertiary">
+                            #{recIdx() + 1}
                           </span>
                           <div class="flex items-center gap-1.5">
                             <button
                               type="button"
                               disabled={queryingRecord() === key()}
                               onClick={() => autoFillRecord(idx(), recIdx())}
-                              class="inline-flex items-center gap-1 px-2 py-1 rounded bg-accent-soft text-accent text-xs font-medium hover:bg-amber-100 disabled:opacity-50"
+                              class="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-apple-blue/10 text-apple-blue text-[11px] font-medium hover:bg-apple-blue/15 disabled:opacity-50 transition cursor-pointer"
                             >
                               <SparklesIcon class="w-3 h-3" />
                               <span>
@@ -332,7 +335,7 @@ export const BalancePanel = (props: BalancePanelProps) => {
                             <button
                               type="button"
                               onClick={() => removeRecord(idx(), recIdx())}
-                              class="p-1 rounded text-ink-muted hover:text-red-600 hover:bg-red-50"
+                              class="p-1 rounded text-label-tertiary hover:text-apple-red hover:bg-apple-red/10 transition cursor-pointer"
                               title="删除此项"
                             >
                               <TrashIcon class="w-3.5 h-3.5" />
@@ -341,63 +344,53 @@ export const BalancePanel = (props: BalancePanelProps) => {
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                          <div>
-                            <label class="text-[11px] text-ink-muted block mb-1">
-                              调整对象
-                            </label>
-                            <select
-                              value={rec.subject}
-                              onChange={(e) =>
-                                updateRecord(idx(), recIdx(), {
-                                  subject: e.currentTarget
-                                    .value as AdjustmentSubject,
-                                })
-                              }
-                              class="w-full px-2 py-1.5 text-xs rounded-md border border-border bg-panel text-ink"
-                            >
-                              <For each={Object.entries(subjectLabels())}>
-                                {([k, label]) => (
-                                  <option value={k}>{label}</option>
-                                )}
-                              </For>
-                            </select>
-                          </div>
-                          <div>
-                            <label class="text-[11px] text-ink-muted block mb-1">
-                              调整类别
-                            </label>
-                            <select
-                              value={rec.type}
-                              onChange={(e) =>
-                                updateRecord(idx(), recIdx(), {
-                                  type: e.currentTarget.value as AdjustmentType,
-                                })
-                              }
-                              class="w-full px-2 py-1.5 text-xs rounded-md border border-border bg-panel text-ink"
-                            >
-                              <For each={Object.entries(typeLabels())}>
-                                {([k, label]) => (
-                                  <option value={k}>{label}</option>
-                                )}
-                              </For>
-                            </select>
-                          </div>
+                          <select
+                            value={rec.subject}
+                            onChange={(e) =>
+                              updateRecord(idx(), recIdx(), {
+                                subject: e.currentTarget
+                                  .value as AdjustmentSubject,
+                              })
+                            }
+                            class="w-full px-2.5 py-1.5 text-[12px] rounded-[8px] border border-black/[0.08] bg-white text-label"
+                          >
+                            <For each={Object.entries(subjectLabels())}>
+                              {([k, label]) => (
+                                <option value={k}>{label}</option>
+                              )}
+                            </For>
+                          </select>
+                          <select
+                            value={rec.type}
+                            onChange={(e) =>
+                              updateRecord(idx(), recIdx(), {
+                                type: e.currentTarget.value as AdjustmentType,
+                              })
+                            }
+                            class="w-full px-2.5 py-1.5 text-[12px] rounded-[8px] border border-black/[0.08] bg-white text-label"
+                          >
+                            <For each={Object.entries(typeLabels())}>
+                              {([k, label]) => (
+                                <option value={k}>{label}</option>
+                              )}
+                            </For>
+                          </select>
                         </div>
 
-                        <div>
-                          <label class="text-[11px] text-ink-muted block mb-1">
-                            目标条目 ID（技能 / 状态 ID，用于自动填入）
-                          </label>
+                        <div class="rounded-[10px] border border-black/[0.08] bg-white">
                           <CardPicker
                             value={Number(rec.id) || 0}
                             items={subTargetItems()}
-                            onChange={(id) => updateRecord(idx(), recIdx(), { id })}
+                            placeholder="目标技能或状态 ID"
+                            onChange={(id) =>
+                              updateRecord(idx(), recIdx(), { id })
+                            }
                           />
                         </div>
 
                         <div>
-                          <label class="text-[11px] text-ink-muted block mb-1">
-                            旧文本 / 旧数值
+                          <label class="text-[11px] text-label-secondary block mb-1">
+                            调整前 (Old)
                           </label>
                           <textarea
                             rows={2}
@@ -407,14 +400,14 @@ export const BalancePanel = (props: BalancePanelProps) => {
                                 oldData: e.currentTarget.value,
                               })
                             }
-                            class="w-full px-2.5 py-1.5 text-xs font-mono rounded-md border border-border bg-panel text-ink focus:outline-none focus:border-accent"
+                            class="w-full px-2.5 py-1.5 text-[12px] font-mono rounded-[8px] border border-black/[0.08] bg-white focus:outline-none focus:border-apple-blue"
                           />
                         </div>
 
                         <div>
                           <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] text-ink-muted">
-                              新文本 / 新数值
+                            <label class="text-[11px] text-label-secondary">
+                              调整后 (New)
                             </label>
                             <div class="flex flex-wrap gap-1">
                               <For each={COST_TYPE_OPTIONS.slice(0, 4)}>
@@ -426,8 +419,7 @@ export const BalancePanel = (props: BalancePanelProps) => {
                                         newData: rec.newData + opt.sprite,
                                       })
                                     }
-                                    class="px-1.5 py-0.5 text-[10px] rounded border border-border bg-panel hover:bg-panel-subtle text-ink-muted"
-                                    title={`插入 ${opt.label}`}
+                                    class="px-1.5 py-0.5 text-[10px] rounded-[5px] bg-white border border-black/[0.08] hover:bg-black/[0.04] text-label-secondary cursor-pointer"
                                   >
                                     +{opt.label}
                                   </button>
@@ -443,7 +435,7 @@ export const BalancePanel = (props: BalancePanelProps) => {
                                 newData: e.currentTarget.value,
                               })
                             }
-                            class="w-full px-2.5 py-1.5 text-xs font-mono rounded-md border border-border bg-panel text-ink focus:outline-none focus:border-accent"
+                            class="w-full px-2.5 py-1.5 text-[12px] font-mono rounded-[8px] border border-black/[0.08] bg-white focus:outline-none focus:border-apple-blue"
                           />
                         </div>
                       </div>

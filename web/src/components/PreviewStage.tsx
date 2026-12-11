@@ -1,7 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import type { RenderFormat } from "../lib/types";
 import type { RenderedImageResult } from "../lib/workerClient";
-import { CheckIcon, CopyIcon, DownloadIcon, SparklesIcon } from "./Icons";
+import { CheckIcon, CopyIcon, DownloadIcon } from "./Icons";
 
 interface PreviewStageProps {
   previewUrl: string | undefined;
@@ -39,13 +39,9 @@ export const PreviewStage = (props: PreviewStageProps) => {
     const res = props.result;
     if (!res) return;
     try {
-      if (
-        typeof ClipboardItem !== "undefined" &&
-        navigator.clipboard?.write
-      ) {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
         let pngBlob = res.blob;
         if (res.format !== "png") {
-          // Draw onto offscreen canvas to convert to PNG for clipboard compatibility
           const bmp = await createImageBitmap(res.blob);
           const canvas = document.createElement("canvas");
           canvas.width = bmp.width;
@@ -68,50 +64,54 @@ export const PreviewStage = (props: PreviewStageProps) => {
       }
     } catch (err) {
       console.warn("复制图片失败:", err);
-      alert("当前浏览器上下文不支持剪贴板写入图片，请直接点击下载");
+      alert("当前上下文不支持剪贴板写入图片，请直接点击导出");
     }
   };
 
   return (
-    <section class="relative flex-1 h-full flex flex-col studio-grid-bg overflow-hidden">
-      {/* Top Preview Toolbar */}
-      <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border/80 bg-panel/85 backdrop-blur-sm">
-        <div class="flex items-center gap-2 text-xs text-ink-muted whitespace-nowrap">
+    <section class="relative flex-1 h-full flex flex-col bg-stage overflow-hidden">
+      {/* Floating Apple Capsule Toolbar */}
+      <div class="pointer-events-none absolute top-3.5 left-4 right-4 z-20 flex justify-center">
+        <div class="pointer-events-auto inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-black/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.04)]">
           <Show
             when={props.result}
-            fallback={<span>预览画布</span>}
+            fallback={
+              <span class="px-1.5 text-[12px] text-label-secondary whitespace-nowrap">
+                预览画布
+              </span>
+            }
           >
             {(res) => (
-              <div class="flex items-center gap-2 tabular-nums">
-                <span class="px-2 py-0.5 rounded-md bg-panel-subtle border border-border font-mono text-ink">
+              <div class="flex items-center gap-1.5 px-1 text-[12px] text-label-secondary tabular-nums whitespace-nowrap">
+                <span class="font-medium text-label">
                   {res().width} × {res().height}
                 </span>
-                <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
-                  WASM {Math.round(res().elapsedMs)} ms
-                </span>
-                <span class="text-ink-faint hidden xl:inline">
+                <span class="text-label-tertiary">·</span>
+                <span>{Math.round(res().elapsedMs)} ms</span>
+                <span class="text-label-tertiary hidden xl:inline">·</span>
+                <span class="hidden xl:inline">
                   {(res().blob.size / 1024).toFixed(0)} KB
                 </span>
               </div>
             )}
           </Show>
-        </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          {/* Zoom group */}
-          <div class="hidden sm:flex items-center rounded-lg border border-border bg-panel p-0.5 text-xs">
+          <div class="hidden sm:block h-4 w-px bg-black/[0.1]" />
+
+          {/* Zoom pill */}
+          <div class="hidden sm:flex items-center text-[12px] whitespace-nowrap">
             <button
               type="button"
               onClick={() => stepZoom(-0.15)}
-              class="px-2 py-1 rounded hover:bg-panel-subtle text-ink-muted"
+              class="w-6 h-6 rounded-full hover:bg-black/[0.06] text-label-secondary flex items-center justify-center transition cursor-pointer"
               title="缩小"
             >
-              -
+              −
             </button>
             <button
               type="button"
               onClick={toggleFit}
-              class="px-2 py-1 rounded hover:bg-panel-subtle font-medium text-ink min-w-[3.2rem] text-center"
+              class="px-2 h-6 rounded-full hover:bg-black/[0.06] font-medium text-label min-w-[3rem] text-center transition cursor-pointer"
               title="切换适应窗口 / 100%"
             >
               {zoomLabel()}
@@ -119,15 +119,17 @@ export const PreviewStage = (props: PreviewStageProps) => {
             <button
               type="button"
               onClick={() => stepZoom(0.15)}
-              class="px-2 py-1 rounded hover:bg-panel-subtle text-ink-muted"
+              class="w-6 h-6 rounded-full hover:bg-black/[0.06] text-label-secondary flex items-center justify-center transition cursor-pointer"
               title="放大"
             >
               +
             </button>
           </div>
 
-          {/* Format + Quality */}
-          <div class="flex items-center gap-1.5 rounded-lg border border-border bg-panel px-2 py-1">
+          <div class="h-4 w-px bg-black/[0.1]" />
+
+          {/* Format selector + optional JPEG quality */}
+          <div class="flex items-center gap-1.5 px-1">
             <select
               aria-label="输出格式"
               value={props.format}
@@ -135,7 +137,7 @@ export const PreviewStage = (props: PreviewStageProps) => {
               onChange={(e) =>
                 props.onFormatChange(e.currentTarget.value as RenderFormat)
               }
-              class="text-xs font-medium bg-transparent text-ink focus:outline-none cursor-pointer"
+              class="text-[12px] font-medium bg-transparent text-label focus:outline-none cursor-pointer"
             >
               <option value="png">PNG</option>
               <option value="jpeg">JPEG</option>
@@ -152,7 +154,7 @@ export const PreviewStage = (props: PreviewStageProps) => {
                   props.onQualityChange(Number(e.currentTarget.value))
                 }
                 title={`质量 ${Math.round(props.quality * 100)}%`}
-                class="w-14 accent-accent cursor-pointer"
+                class="w-14 accent-apple-blue cursor-pointer"
               />
             </Show>
           </div>
@@ -161,19 +163,19 @@ export const PreviewStage = (props: PreviewStageProps) => {
             type="button"
             disabled={!props.result || props.loading}
             onClick={handleCopy}
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-panel hover:bg-panel-subtle text-xs font-medium text-ink disabled:opacity-45 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-black/[0.06] text-[12px] font-medium text-label disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap"
           >
             <Show
               when={copied()}
               fallback={
                 <>
-                  <CopyIcon class="w-3.5 h-3.5" />
+                  <CopyIcon class="w-3.5 h-3.5 text-label-secondary" />
                   <span>复制</span>
                 </>
               }
             >
-              <CheckIcon class="w-3.5 h-3.5 text-emerald-600" />
-              <span class="text-emerald-700">已复制</span>
+              <CheckIcon class="w-3.5 h-3.5 text-apple-green" />
+              <span class="text-[#248a3d]">已复制</span>
             </Show>
           </button>
 
@@ -181,24 +183,26 @@ export const PreviewStage = (props: PreviewStageProps) => {
             type="button"
             disabled={!props.result || props.loading}
             onClick={props.onDownload}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium shadow-xs disabled:opacity-45 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap"
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-apple-blue hover:bg-apple-blue-hover text-white text-[12px] font-medium shadow-xs disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer whitespace-nowrap"
           >
             <DownloadIcon class="w-3.5 h-3.5" />
-            <span>导出图片</span>
+            <span>导出</span>
           </button>
         </div>
       </div>
 
       {/* Main Scrollable Stage */}
-      <div class="relative flex-1 overflow-auto thin-scroll p-4 md:p-6 flex items-start justify-center">
+      <div class="relative flex-1 overflow-auto thin-scroll px-5 md:px-8 pt-16 pb-8 flex items-start justify-center">
         <Show when={props.error}>
           {(err) => (
             <div
               role="alert"
-              class="max-w-lg w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-sm mt-8"
+              class="max-w-md w-full rounded-[14px] border border-apple-red/20 bg-white px-4 py-3.5 text-[13px] text-label shadow-sm mt-12"
             >
-              <div class="font-semibold mb-1">渲染失败</div>
-              <div class="text-xs font-mono break-all">{err()}</div>
+              <div class="font-semibold text-apple-red mb-1">渲染失败</div>
+              <div class="text-[12px] font-mono text-label-secondary break-all">
+                {err()}
+              </div>
             </div>
           )}
         </Show>
@@ -207,13 +211,13 @@ export const PreviewStage = (props: PreviewStageProps) => {
           when={props.previewUrl && !props.error}
           fallback={
             <Show when={!props.error}>
-              <div class="flex flex-col items-center justify-center gap-3 py-28 text-ink-muted">
-                <div class="w-10 h-10 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
-                <div class="text-sm font-medium">
-                  {props.statusText || "正在准备 Rust WASM 渲染引擎..."}
+              <div class="flex flex-col items-center justify-center gap-3 py-32 text-label-secondary">
+                <div class="w-7 h-7 rounded-full border-2 border-black/[0.1] border-t-apple-blue animate-spin" />
+                <div class="text-[13px] font-medium text-label">
+                  {props.statusText || "正在准备渲染引擎..."}
                 </div>
-                <div class="text-xs text-ink-faint">
-                  首次加载字体 (HYWH / MSYH) 后将由浏览器自动缓存
+                <div class="text-[12px] text-label-tertiary">
+                  首次加载字体后将自动缓存在本地
                 </div>
               </div>
             </Show>
@@ -228,20 +232,26 @@ export const PreviewStage = (props: PreviewStageProps) => {
               style={
                 zoomMode() === "fit"
                   ? undefined
-                  : { width: `${1712 * (zoomMode() as number)}px`, "max-width": "none" }
+                  : {
+                      width: `${1712 * (zoomMode() as number)}px`,
+                      "max-width": "none",
+                    }
               }
-              class={`block rounded shadow-xl ring-1 ring-black/10 select-none cursor-zoom-in transition-opacity duration-150 ${
+              class={`block rounded-[4px] shadow-[0_18px_50px_rgba(0,0,0,0.14),0_2px_10px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06] select-none cursor-zoom-in transition-opacity duration-150 ${
                 zoomMode() === "fit" ? "w-full max-w-[856px] h-auto" : "h-auto"
               } ${props.loading ? "opacity-65" : "opacity-100"}`}
             />
           </div>
         </Show>
 
-        {/* Non-blocking live worker status pill */}
+        {/* Quiet Apple floating HUD — strictly hidden when idle */}
         <Show when={props.loading && props.previewUrl}>
-          <div class="fixed bottom-4 right-5 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink text-white text-xs shadow-lg">
-            <SparklesIcon class="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-            <span>{props.statusText || "Rust WASM 渲染中..."}</span>
+          <div
+            data-testid="render-status-pill"
+            class="fixed bottom-4 right-5 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-xl border border-black/[0.08] text-label text-[12px] font-medium shadow-[0_6px_20px_rgba(0,0,0,0.1)]"
+          >
+            <span class="w-3 h-3 rounded-full border-[1.5px] border-black/15 border-t-apple-blue animate-spin" />
+            <span>{props.statusText || "渲染中..."}</span>
           </div>
         </Show>
       </div>
