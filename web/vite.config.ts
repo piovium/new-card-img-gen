@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
     base,
     publicDir: "../public",
     plugins: [solid(), tailwindcss()],
+    worker: {
+      format: "es",
+    },
     envPrefix: [
       "ASSETS_MANAGER_OPTIONS",
       "DATA_CODE_ANALYZER_RESULT_ENDPOINT",

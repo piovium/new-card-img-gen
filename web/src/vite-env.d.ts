@@ -1,50 +1,35 @@
 /// <reference types="vite/client" />
 
-declare module "prismjs/components/prism-*.js";
+import type { AllRawData, AdjustmentData, CodeAnalyzerResult, Language, RenderFormat, RenderMode, Version } from "./lib/types";
 
-import type { RenderAppOption } from "./types";
-
-declare module "solid-js" {
-  namespace JSX {
-    interface DirectiveFunctions {
-      form: (el: HTMLFormElement) => void;
-      field: (el: HTMLElement) => void;
-    }
-  }
+export interface LegacyRenderAppOption {
+  mode: RenderMode;
+  characterId?: number;
+  actionCardId?: number;
+  version: Version;
+  language: Language;
+  authorName?: string;
+  authorImageUrl?: string;
+  data: AllRawData;
+  mirroredLayout?: boolean;
+  cardbackImage: string;
+  displayId?: boolean;
+  displayStory?: boolean;
+  watermarkText?: string;
+  adjustments?: AdjustmentData[];
+  versionedActionCardSelection?: boolean[];
+  debug?: boolean;
+  includeTalent?: boolean;
+  codeAnalyzerResults?: CodeAnalyzerResult[];
+  render?: {
+    format?: RenderFormat;
+    quality?: number;
+  };
 }
 
 declare global {
-  interface Uint8Array<TArrayBuffer extends ArrayBufferLike> {
-    toBase64(options?: {
-      alphabet?: "base64" | "base64url";
-      omitPadding?: boolean;
-    }): string;
-  }
   interface Window {
-    renderCardImage: (data: RenderAppOption) => Promise<string>;
-  }
-}
-
-declare module "@gi-tcg/assets-manager" {
-  interface CharacterRawData {
-    cardFaceUrl?: string;
-    iconUrl?: string;
-  }
-
-  interface SkillRawData {
-    iconUrl?: string;
-  }
-
-  interface EntityRawData {
-    cardFaceUrl?: string;
-    buffIconUrl?: string;
-  }
-}
-
-declare module "csstype" {
-  interface StandardPropertiesHyphen {
-    "anchor-name"?: string;
-    "position-anchor"?: string;
+    renderCardImage?: (data: LegacyRenderAppOption) => Promise<string>;
   }
 }
 

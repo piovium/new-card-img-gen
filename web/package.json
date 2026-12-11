@@ -1,7 +1,7 @@
 {
   "name": "card-img-gen-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "build:wasm": "wasm-pack build ../wasm --target web --out-dir ../web/src/wasm --release",
@@ -11,19 +11,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@gi-tcg/assets-manager": "^0.21.0",
-    "@gi-tcg/typings": "^0.20.8",
-    "@solid-primitives/storage": "^4.3.3",
     "@tailwindcss/vite": "^4.1.13",
-    "@tanstack/solid-form": "^1.23.5",
-    "daisyui": "^5.1.24",
-    "remeda": "^2.32.0",
     "solid-js": "^1.9.12",
     "tailwindcss": "^4.1.13"
   },
   "devDependencies": {
-    "@tailwindcss/typography": "^0.5.19",
-    "type-fest": "^5.0.1",
     "typescript": "~6.0.2",
     "vite": "^7.1.6",
     "vite-plugin-solid": "^2.11.8"

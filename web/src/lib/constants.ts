@@ -1,13 +1,92 @@
-import type { Language } from "./types";
+import type { GeneralConfig, Language } from "./types";
 
-type NodeGlobal = typeof globalThis & {
-  process?: { env?: { BASE_URL?: string } };
+export const BASE_URL = import.meta.env.BASE_URL || "/";
+
+const parseAssetsOpts = (): { apiBaseUrl?: string } => {
+  try {
+    return JSON.parse(import.meta.env.ASSETS_MANAGER_OPTIONS || "{}") as {
+      apiBaseUrl?: string;
+    };
+  } catch {
+    return {};
+  }
 };
 
-export const BASE_URL =
-  import.meta.env?.BASE_URL ||
-  (globalThis as NodeGlobal).process?.env?.BASE_URL ||
-  "";
+export const STATIC_DATA_API_BASE_URL = (
+  parseAssetsOpts().apiBaseUrl || "https://static-data.piovium.org"
+).replace(/\/+$/, "");
+
+export const STATIC_DATA_API_ENDPOINT = `${STATIC_DATA_API_BASE_URL}/api/v5`;
+
+export const DATA_CODE_ANALYZER_RESULT_ENDPOINT =
+  import.meta.env.DATA_CODE_ANALYZER_RESULT_ENDPOINT ||
+  "https://play.piovium.org/api/data_code_analyzer_result";
+
+export const DEFAULT_GENERAL_CONFIG: GeneralConfig = {
+  mode: "character",
+  characterId: 1503,
+  actionCardId: 332005,
+  language: "CHS",
+  version: "latest",
+  authorName: "From「雨酱牌」",
+  authorImageUrl: `${BASE_URL}vite.svg`,
+  cardbackImage: "UI_Gcg_CardBack_NodKrai",
+  displayId: true,
+  displayStory: true,
+  mirroredLayout: false,
+  watermarkText: "",
+  debug: false,
+  includeTalent: false,
+};
+
+export interface CardbackOption {
+  id: string;
+  label: string;
+}
+
+export const CARDBACK_LIST: CardbackOption[] = [
+  { id: "UI_Gcg_CardBack_NodKrai", label: "挪德卡莱" },
+  { id: "UI_Gcg_CardBack_Natlan", label: "纳塔" },
+  { id: "UI_Gcg_CardBack_Fontaine", label: "枫丹" },
+  { id: "UI_Gcg_CardBack_Sumeru", label: "须弥" },
+  { id: "UI_Gcg_CardBack_Inazuma", label: "稻妻" },
+  { id: "UI_Gcg_CardBack_Liyue", label: "璃月" },
+  { id: "UI_Gcg_CardBack_Mengde", label: "蒙德" },
+  { id: "UI_Gcg_CardBack_Snezhnaya", label: "至冬" },
+  { id: "UI_Gcg_CardBack_Championship_12", label: "赛事牌背 12" },
+  { id: "UI_Gcg_CardBack_Championship_11", label: "赛事牌背 11" },
+  { id: "UI_Gcg_CardBack_Championship_09", label: "赛事牌背 09" },
+  { id: "UI_Gcg_CardBack_Championship_07", label: "赛事牌背 07" },
+  { id: "UI_Gcg_CardBack_Championship_06", label: "赛事牌背 06" },
+  { id: "UI_Gcg_CardBack_Championship_05", label: "赛事牌背 05" },
+  { id: "UI_Gcg_CardBack_Championship_04", label: "赛事牌背 04" },
+  { id: "UI_Gcg_CardBack_Championship_03", label: "赛事牌背 03" },
+  { id: "UI_Gcg_CardBack_Championship_02", label: "赛事牌背 02" },
+  { id: "UI_Gcg_CardBack_Championship_01", label: "赛事牌背 01" },
+  { id: "UI_Gcg_CardBack_00", label: "经典 00" },
+  { id: "UI_Gcg_CardBack_01", label: "经典 01" },
+  { id: "UI_Gcg_CardBack_LevelReward", label: "牌手等级" },
+  { id: "UI_Gcg_CardBack_HandbookReward", label: "牌手手册" },
+  { id: "UI_Gcg_CardBack_Fonta", label: "枫达" },
+  { id: "UI_Gcg_CardBack_Fonta_02", label: "枫达 02" },
+  { id: "UI_Gcg_CardBack_Fonta_03", label: "枫达 03" },
+  { id: "UI_Gcg_CardBack_Fonta_04", label: "枫达 04" },
+  { id: "UI_Gcg_CardBack_Prison", label: "梅洛彼得堡" },
+  { id: "UI_Gcg_CardBack_Dvalin", label: "特瓦林" },
+  { id: "UI_Gcg_CardBack_Thoarder", label: "盗宝团" },
+  { id: "UI_Gcg_CardBack_AmethystLump", label: "紫晶块" },
+  { id: "UI_Gcg_CardBack_Cecilia", label: "塞西莉亚花" },
+  { id: "UI_Gcg_CardBack_CrystalChunk", label: "水晶块" },
+  { id: "UI_Gcg_CardBack_DandelionSeed", label: "蒲公英籽" },
+  { id: "UI_Gcg_CardBack_Dendrobium", label: "血斛" },
+  { id: "UI_Gcg_CardBack_ElectroCrystal", label: "电气水晶" },
+  { id: "UI_Gcg_CardBack_FlamingFlowerStamen", label: "烈焰花花蕊" },
+  { id: "UI_Gcg_CardBack_GlazeLily", label: "琉璃百合" },
+  { id: "UI_Gcg_CardBack_MagicalCrystalChunk", label: "魔晶块" },
+  { id: "UI_Gcg_CardBack_MistFlowerCorolla", label: "冰雾花花朵" },
+  { id: "UI_Gcg_CardBack_Random", label: "随机" },
+  { id: "UI_Gcg_CardBack_Replace", label: "替换" },
+];
 
 export const COST_TYPE_SPRITE_MAP: Record<string, string> = {
   GCG_COST_DICE_VOID: "{SPRITE_PRESET#1109}",
@@ -24,6 +103,22 @@ export const COST_TYPE_SPRITE_MAP: Record<string, string> = {
   GCG_COST_SPECIAL_ENERGY: "{SPRITE_PRESET#4008}",
   GCG_COST_SKIRK_SPECIAL_ENERGY: "{SPRITE_PRESET#4009}",
 };
+
+export const COST_TYPE_OPTIONS: { value: string; label: string; sprite: string }[] = [
+  { value: "GCG_COST_DICE_SAME", label: "同色骰", sprite: "{SPRITE_PRESET#1108}" },
+  { value: "GCG_COST_DICE_VOID", label: "无色骰", sprite: "{SPRITE_PRESET#1109}" },
+  { value: "GCG_COST_DICE_CRYO", label: "冰元素骰", sprite: "{SPRITE_PRESET#1101}" },
+  { value: "GCG_COST_DICE_HYDRO", label: "水元素骰", sprite: "{SPRITE_PRESET#1102}" },
+  { value: "GCG_COST_DICE_PYRO", label: "火元素骰", sprite: "{SPRITE_PRESET#1103}" },
+  { value: "GCG_COST_DICE_ELECTRO", label: "雷元素骰", sprite: "{SPRITE_PRESET#1104}" },
+  { value: "GCG_COST_DICE_ANEMO", label: "风元素骰", sprite: "{SPRITE_PRESET#1105}" },
+  { value: "GCG_COST_DICE_GEO", label: "岩元素骰", sprite: "{SPRITE_PRESET#1106}" },
+  { value: "GCG_COST_DICE_DENDRO", label: "草元素骰", sprite: "{SPRITE_PRESET#1107}" },
+  { value: "GCG_COST_ENERGY", label: "充能", sprite: "{SPRITE_PRESET#1110}" },
+  { value: "GCG_COST_LEGEND", label: "秘传", sprite: "{SPRITE_PRESET#1112}" },
+  { value: "GCG_COST_SPECIAL_ENERGY", label: "战意 (玛薇卡)", sprite: "{SPRITE_PRESET#4008}" },
+  { value: "GCG_COST_SKIRK_SPECIAL_ENERGY", label: "蛇之狡谋", sprite: "{SPRITE_PRESET#4009}" },
+];
 
 export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
   CHS: {
@@ -55,15 +150,13 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_NATION_NATLAN: "纳塔",
     GCG_TAG_NATION_NODKRAI: "挪德卡莱",
     GCG_TAG_NATION_SNEZHNAYA: "至冬",
-    GCG_TAG_NATION_KHAENRIAH: "坎瑞亚",
     GCG_TAG_NATION_COSMIC_CALAMITY: "寰宇劫灭",
-    GCG_TAG_HEXENZIRKEL: "魔导",
+    GCG_TAG_HEXENZIRKEL: "魔女会",
     GCG_TAG_CAMP_EREMITE: "镀金旅团",
     GCG_TAG_CAMP_FATUI: "愚人众",
     GCG_TAG_CAMP_MONSTER: "魔物",
     GCG_TAG_CAMP_SACREAD: "圣骸兽",
     GCG_TAG_CAMP_HILICHURL: "丘丘人",
-    GCG_TAG_CAMP_KAIRAGI: "海乱鬼",
     GCG_TAG_ARKHE_PNEUMA: "始基力：荒性",
     GCG_TAG_ARKHE_OUSIA: "始基力：芒性",
     GCG_TAG_WEAPON: "武器",
@@ -72,7 +165,7 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_WEAPON_CLAYMORE: "双手剑",
     GCG_TAG_WEAPON_POLE: "长柄武器",
     GCG_TAG_WEAPON_CATALYST: "法器",
-    GCG_TAG_WEAPON_NONE: "其它武器",
+    GCG_TAG_WEAPON_NONE: "其他武器",
     GCG_TAG_ARTIFACT: "圣遗物",
     GCG_TAG_TALENT: "天赋",
     GCG_TAG_VEHICLE: "特技",
@@ -82,12 +175,12 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_PLACE: "场地",
     GCG_TAG_ALLY: "伙伴",
     GCG_TAG_ITEM: "道具",
-    GCG_TAG_CARD_BLESSING: "元素幻变",
+    GCG_TAG_CARD_BLESSING: "元素化形",
     GCG_TAG_PREPARE_SKILL: "准备技能",
-    GCG_TAG_NYX_STATE: "夜魂态",
+    GCG_TAG_NYX_STATE: "夜魂加持",
     GCG_TAG_SHEILD: "护盾",
     GCG_TAG_SUB_HURT: "减伤",
-    GCG_TAG_DENDRO_PRODUCE: "草元素产物",
+    GCG_TAG_DENDRO_PRODUCE: "草元素造物",
     GCG_TAG_FALL_ATTACK: "普通攻击视为下落攻击",
     GCG_TAG_FORBIDDEN_ATTACK: "无法行动",
     GCG_TAG_IMMUNE_CONTROL: "免疫控制",
@@ -97,7 +190,7 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_ADVENTURE_PLACE: "冒险地点",
   },
   EN: {
-    GCG_RULE_EXPLANATION: "Detailed Rules",
+    GCG_RULE_EXPLANATION: "Rule",
     GCG_SKILL_TAG_A: "Normal Attack",
     GCG_SKILL_TAG_E: "Elemental Skill",
     GCG_SKILL_TAG_Q: "Elemental Burst",
@@ -109,7 +202,7 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_CARD_SUMMON: "Summon",
     GCG_CARD_ASSIST: "Support Card",
     GCG_CARD_MODIFY: "Equipment Card",
-    GCG_CARD_ATTACHMENT: "Attachment Status",
+    GCG_CARD_ATTACHMENT: "Elemental Attachment",
     GCG_TAG_ELEMENT_CRYO: "Cryo",
     GCG_TAG_ELEMENT_HYDRO: "Hydro",
     GCG_TAG_ELEMENT_PYRO: "Pyro",
@@ -125,16 +218,14 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_NATION_NATLAN: "Natlan",
     GCG_TAG_NATION_NODKRAI: "Nod-Krai",
     GCG_TAG_NATION_SNEZHNAYA: "Snezhnaya",
-    GCG_TAG_NATION_KHAENRIAH: "Khaenri'ah",
     GCG_TAG_NATION_COSMIC_CALAMITY: "Cosmic Calamity",
-    GCG_TAG_HEXENZIRKEL: "Hexerei",
+    GCG_TAG_HEXENZIRKEL: "Hexenzirkel",
     GCG_TAG_CAMP_EREMITE: "The Eremites",
     GCG_TAG_CAMP_FATUI: "Fatui",
     GCG_TAG_CAMP_MONSTER: "Monster",
     GCG_TAG_CAMP_SACREAD: "Consecrated Beast",
     GCG_TAG_CAMP_HILICHURL: "Hilichurl",
-    GCG_TAG_CAMP_KAIRAGI: "Kairagi",
-    GCG_TAG_ARKHE_PNEUMA: "Arkhe: Ousia", // 神秘原神，荒芒不分
+    GCG_TAG_ARKHE_PNEUMA: "Arkhe: Ousia",
     GCG_TAG_ARKHE_OUSIA: "Arkhe: Pneuma",
     GCG_TAG_WEAPON: "Weapon",
     GCG_TAG_WEAPON_BOW: "Bow",
@@ -155,7 +246,7 @@ export const TYPE_TAG_TEXT_MAP: Record<Language, Record<string, string>> = {
     GCG_TAG_CARD_BLESSING: "Elemental Transfiguration",
     GCG_TAG_PREPARE_SKILL: "Preparing Skill",
     GCG_TAG_NYX_STATE: "Nightsoul State",
-    GCG_TAG_SHEILD: "Sheild",
+    GCG_TAG_SHEILD: "Shield",
     GCG_TAG_SUB_HURT: "Damage Reduction",
     GCG_TAG_DENDRO_PRODUCE: "Dendro Construct",
     GCG_TAG_FALL_ATTACK: "Normal Attacks count as Plunging Attacks",
@@ -217,14 +308,11 @@ export const TYPE_TAG_IMG_NAME_MAP: Record<string, string> = {
   GCG_TAG_ITEM: "Card_Item",
   GCG_TAG_CARD_BLESSING: "Card_Blessing",
   GCG_TAG_SLOWLY: "Card_CombatAction",
-  GCG_TAG_NATION_SIMULANKA: "Card_Simulanka", // ###非官方###
-  GCG_TAG_ADVENTURE_PLACE: "Card_Adventure", // ###非官方###
+  GCG_TAG_NATION_SIMULANKA: "Card_Simulanka",
+  GCG_TAG_ADVENTURE_PLACE: "Card_Adventure",
 };
 
-export const ADJUSTMENT_SUBJECT_LABELS: Record<
-  Language,
-  Record<string, string>
-> = {
+export const ADJUSTMENT_SUBJECT_LABELS: Record<Language, Record<string, string>> = {
   CHS: {
     self: "自身",
     normalAttack: "普通攻击",
@@ -257,10 +345,7 @@ export const ADJUSTMENT_SUBJECT_LABELS: Record<
   },
 };
 
-export const ADJUSTMENT_TYPE_LABELS: Record<
-  Language,
-  Record<string, string>
-> = {
+export const ADJUSTMENT_TYPE_LABELS: Record<Language, Record<string, string>> = {
   CHS: {
     hp: "初始最大生命值",
     cost: "所需元素骰费用",
@@ -279,3 +364,75 @@ export const ADJUSTMENT_TYPE_LABELS: Record<
   },
 };
 
+export const ELEMENT_TAG_KEYS = [
+  "GCG_TAG_ELEMENT_CRYO",
+  "GCG_TAG_ELEMENT_HYDRO",
+  "GCG_TAG_ELEMENT_PYRO",
+  "GCG_TAG_ELEMENT_ELECTRO",
+  "GCG_TAG_ELEMENT_ANEMO",
+  "GCG_TAG_ELEMENT_GEO",
+  "GCG_TAG_ELEMENT_DENDRO",
+];
+
+export const WEAPON_TAG_KEYS = [
+  "GCG_TAG_WEAPON_BOW",
+  "GCG_TAG_WEAPON_SWORD",
+  "GCG_TAG_WEAPON_CLAYMORE",
+  "GCG_TAG_WEAPON_POLE",
+  "GCG_TAG_WEAPON_CATALYST",
+  "GCG_TAG_WEAPON_NONE",
+];
+
+export const FACTION_AND_OTHER_TAG_KEYS = [
+  "GCG_TAG_NATION_MONDSTADT",
+  "GCG_TAG_NATION_LIYUE",
+  "GCG_TAG_NATION_INAZUMA",
+  "GCG_TAG_NATION_SUMERU",
+  "GCG_TAG_NATION_FONTAINE",
+  "GCG_TAG_NATION_NATLAN",
+  "GCG_TAG_NATION_NODKRAI",
+  "GCG_TAG_NATION_SNEZHNAYA",
+  "GCG_TAG_NATION_COSMIC_CALAMITY",
+  "GCG_TAG_HEXENZIRKEL",
+  "GCG_TAG_CAMP_EREMITE",
+  "GCG_TAG_CAMP_FATUI",
+  "GCG_TAG_CAMP_MONSTER",
+  "GCG_TAG_CAMP_SACREAD",
+  "GCG_TAG_CAMP_HILICHURL",
+  "GCG_TAG_ARKHE_PNEUMA",
+  "GCG_TAG_ARKHE_OUSIA",
+];
+
+export const ENTITY_TYPE_KEYS = [
+  "GCG_CARD_EVENT",
+  "GCG_CARD_MODIFY",
+  "GCG_CARD_ASSIST",
+  "GCG_CARD_SUMMON",
+  "GCG_CARD_STATE",
+  "GCG_CARD_ONSTAGE",
+];
+
+export const SKILL_TYPE_KEYS = [
+  "GCG_SKILL_TAG_A",
+  "GCG_SKILL_TAG_E",
+  "GCG_SKILL_TAG_Q",
+  "GCG_SKILL_TAG_PASSIVE",
+  "GCG_SKILL_TAG_VEHICLE",
+];
+
+export const ACTION_CARD_TAG_KEYS = [
+  "GCG_TAG_TALENT",
+  "GCG_TAG_WEAPON",
+  "GCG_TAG_ARTIFACT",
+  "GCG_TAG_VEHICLE",
+  "GCG_TAG_LEGEND",
+  "GCG_TAG_FOOD",
+  "GCG_TAG_RESONANCE",
+  "GCG_TAG_PLACE",
+  "GCG_TAG_ALLY",
+  "GCG_TAG_ITEM",
+  "GCG_TAG_SLOWLY",
+  "GCG_TAG_CARD_BLESSING",
+  "GCG_TAG_NATION_SIMULANKA",
+  "GCG_TAG_ADVENTURE_PLACE",
+];

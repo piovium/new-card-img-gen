@@ -9,6 +9,7 @@ use card_img_gen::model::{
 use card_img_gen::overrides::{apply_overrides, resolve_override_version};
 use card_img_gen::renderer::{encode_pixmap, prepare_render_data, render_to_pixmap};
 use serde::Deserialize;
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::Arc;
 use tiny_skia::Pixmap;
@@ -132,6 +133,8 @@ impl RenderOutput {
 pub struct WasmRenderer {
     fonts: FontRegistry,
     images: ImageMap,
+    base_data: Option<AllRawData>,
+    code_results: Option<Vec<CodeAnalyzerResult>>,
 }
 
 impl Default for WasmRenderer {
@@ -140,54 +143,27 @@ impl Default for WasmRenderer {
     }
 }
 
-#[wasm_bindgen]
 impl WasmRenderer {
-    #[wasm_bindgen(constructor)]
-    pub fn new() -> Self {
-        console_error_panic_hook::set_once();
-        Self {
-            fonts: FontRegistry::new_empty(),
-            images: ImageMap::new(),
+    fn resolve_data(&self, new_items_json: Option<&str>) -> Result<Cow<'_, AllRawData>, JsValue> {
+        let base = self
+            .base_data
+            .as_ref()
+            .ok_or_else(|| js_err("base_data has not been loaded"))?;
+        let Some(raw) = new_items_json.map(str::trim).filter(|s| !s.is_empty()) else {
+            return Ok(Cow::Borrowed(base));
+        };
+        let extra: AllRawData = serde_json::from_str(raw).map_err(js_err)?;
+        if extra.characters.is_empty() && extra.entities.is_empty() && extra.keywords.is_empty() {
+            return Ok(Cow::Borrowed(base));
         }
+        let mut merged = base.clone();
+        merged.characters.extend(extra.characters);
+        merged.entities.extend(extra.entities);
+        merged.keywords.extend(extra.keywords);
+        Ok(Cow::Owned(merged))
     }
 
-    pub fn register_font(&mut self, family: &str, bytes: &[u8]) {
-        let static_family: &'static str = match family {
-            "HYWH" => "HYWH",
-            "MSYH" => "MSYH",
-            _ => Box::leak(family.to_string().into_boxed_str()),
-        };
-        self.fonts.register_font(static_family, bytes.to_vec());
-    }
-
-    pub fn apply_overrides_json(
-        &self,
-        data_json: &str,
-        version: &str,
-        latest_version: &str,
-        language: &str,
-    ) -> Result<String, JsValue> {
-        let mut data: AllRawData = serde_json::from_str(data_json).map_err(js_err)?;
-        let lang = match language.to_uppercase().as_str() {
-            "EN" => Language::EN,
-            _ => Language::CHS,
-        };
-        let resolved = resolve_override_version(version, latest_version);
-        apply_overrides(&mut data, &resolved, lang);
-        serde_json::to_string(&data).map_err(js_err)
-    }
-
-    pub fn list_missing_images(&mut self, input_json: &str) -> Result<String, JsValue> {
-        let input: WasmRenderInput = serde_json::from_str(input_json).map_err(js_err)?;
-        let options: RenderOptions = input.options.into();
-        let prepared = prepare_render_data(&input.data, &options);
-        let keys = collect_required_image_keys(
-            &options,
-            prepared.character.as_ref(),
-            &prepared.action_cards,
-            &input.data,
-        );
-
+    fn collect_missing(&mut self, keys: Vec<ImageKey>) -> Result<String, JsValue> {
         let mut seen = HashSet::new();
         let mut missing = Vec::new();
 
@@ -216,6 +192,133 @@ impl WasmRenderer {
         }
 
         serde_json::to_string(&missing).map_err(js_err)
+    }
+}
+
+#[wasm_bindgen]
+impl WasmRenderer {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+        console_error_panic_hook::set_once();
+        Self {
+            fonts: FontRegistry::new_empty(),
+            images: ImageMap::new(),
+            base_data: None,
+            code_results: None,
+        }
+    }
+
+    pub fn register_font(&mut self, family: &str, bytes: &[u8]) {
+        let static_family: &'static str = match family {
+            "HYWH" => "HYWH",
+            "MSYH" => "MSYH",
+            _ => Box::leak(family.to_string().into_boxed_str()),
+        };
+        self.fonts.register_font(static_family, bytes.to_vec());
+    }
+
+    pub fn set_base_data(
+        &mut self,
+        data_json: &str,
+        version: &str,
+        latest_version: &str,
+        language: &str,
+    ) -> Result<String, JsValue> {
+        let mut data: AllRawData = serde_json::from_str(data_json).map_err(js_err)?;
+        let lang = match language.to_uppercase().as_str() {
+            "EN" => Language::EN,
+            _ => Language::CHS,
+        };
+        let resolved = resolve_override_version(version, latest_version);
+        apply_overrides(&mut data, &resolved, lang);
+        let out_json = serde_json::to_string(&data).map_err(js_err)?;
+        self.base_data = Some(data);
+        Ok(out_json)
+    }
+
+    pub fn set_code_analyzer_results(&mut self, results_json: &str) -> Result<(), JsValue> {
+        let results: Vec<CodeAnalyzerResult> = serde_json::from_str(results_json).map_err(js_err)?;
+        self.code_results = Some(results);
+        Ok(())
+    }
+
+    pub fn clear_code_analyzer_results(&mut self) {
+        self.code_results = None;
+    }
+
+    pub fn apply_overrides_json(
+        &self,
+        data_json: &str,
+        version: &str,
+        latest_version: &str,
+        language: &str,
+    ) -> Result<String, JsValue> {
+        let mut data: AllRawData = serde_json::from_str(data_json).map_err(js_err)?;
+        let lang = match language.to_uppercase().as_str() {
+            "EN" => Language::EN,
+            _ => Language::CHS,
+        };
+        let resolved = resolve_override_version(version, latest_version);
+        apply_overrides(&mut data, &resolved, lang);
+        serde_json::to_string(&data).map_err(js_err)
+    }
+
+    pub fn list_missing_images_cached(
+        &mut self,
+        options_json: &str,
+        new_items_json: Option<String>,
+    ) -> Result<String, JsValue> {
+        let wasm_opts: WasmRenderOptions = serde_json::from_str(options_json).map_err(js_err)?;
+        let options: RenderOptions = wasm_opts.into();
+        let data = self.resolve_data(new_items_json.as_deref())?;
+        let prepared = prepare_render_data(&data, &options);
+        let keys = collect_required_image_keys(
+            &options,
+            prepared.character.as_ref(),
+            &prepared.action_cards,
+            &data,
+        );
+        self.collect_missing(keys)
+    }
+
+    pub fn render_cached(
+        &self,
+        options_json: &str,
+        new_items_json: Option<String>,
+    ) -> Result<RenderOutput, JsValue> {
+        let wasm_opts: WasmRenderOptions = serde_json::from_str(options_json).map_err(js_err)?;
+        let options: RenderOptions = wasm_opts.into();
+        let data = self.resolve_data(new_items_json.as_deref())?;
+        let prepared = prepare_render_data(&data, &options);
+        let pixmap = render_to_pixmap(
+            &data,
+            &options,
+            &prepared,
+            &self.images,
+            self.code_results.as_deref(),
+            &self.fonts,
+        );
+        let width = pixmap.width();
+        let height = pixmap.height();
+        let bytes = encode_pixmap(&pixmap, options.format, options.quality).map_err(js_err)?;
+        Ok(RenderOutput {
+            bytes,
+            width,
+            height,
+        })
+    }
+
+    pub fn list_missing_images(&mut self, input_json: &str) -> Result<String, JsValue> {
+        let input: WasmRenderInput = serde_json::from_str(input_json).map_err(js_err)?;
+        let options: RenderOptions = input.options.into();
+        let prepared = prepare_render_data(&input.data, &options);
+        let keys = collect_required_image_keys(
+            &options,
+            prepared.character.as_ref(),
+            &prepared.action_cards,
+            &input.data,
+        );
+        self.collect_missing(keys)
     }
 
     pub fn put_image(&mut self, key_json: &str, bytes: &[u8]) -> Result<(), JsValue> {

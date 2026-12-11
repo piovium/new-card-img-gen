@@ -1,5 +1,59 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
-@plugin "daisyui" {
-  themes: light --default, dark --prefersdark, emerald;
+
+@theme {
+  --color-canvas: #f6f4ec;
+  --color-panel: #ffffff;
+  --color-panel-subtle: #faf8f2;
+  --color-stage: #ece8dc;
+  --color-border: #e5dfd2;
+  --color-border-strong: #d3cab7;
+  --color-ink: #26201a;
+  --color-ink-muted: #6c6358;
+  --color-ink-faint: #9a9082;
+  --color-accent: #b47b38;
+  --color-accent-hover: #9d682c;
+  --color-accent-soft: #f5ebd9;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  * {
+    min-width: 0;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+.studio-grid-bg {
+  background-color: var(--color-stage);
+  background-image: radial-gradient(rgba(38, 32, 26, 0.11) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Subtle slim scrollbars */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(108, 99, 88, 0.25);
+  border-radius: 9999px;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 99, 88, 0.45);
 }

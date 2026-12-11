@@ -30,7 +30,7 @@ Endpoints:
 
 ## Web Frontend (Pure Rust WASM)
 
-The browser UI in [`web/`](web/) reuses the SolidJS form editor while running the exact same Rust rendering engine compiled to WebAssembly (zero DOM screenshot / HTML renderer).
+The browser UI in [`web/`](web/) is a lightweight Card Studio built with SolidJS + Tailwind CSS v4 + an ESM Web Worker running the exact same Rust rendering engine compiled to WebAssembly (with Cache API font caching and zero DOM screenshot / HTML renderer).
 
 ```bash
 # 1. Build the Rust -> WASM package into web/src/wasm
