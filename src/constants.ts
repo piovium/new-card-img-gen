@@ -74,6 +74,10 @@ export const CHILDREN_CONFIG: Record<number, string> = {
   333027: "_", // 纵声欢唱
   321042: "$[C301043],$[C301044],$[C301045]", // 空之神殿
   331014: "$[K67],$[C303141],$[C303142],$[C201],$[C207]", // 冻结幻变
+  11182: "$[C111181],$[C111182],$[C111183],$[C111184],$[S11184],", // 洛恩 E
+  16132: "$[C116131],$[C116132],$[S16137]", // 兹白 E
+  16133: "_", // 兹白 Q
+  16134: "$[K3010],$[C210],$[C211],$[C212]", // 兹白 P
 } as Record<number, string>;
 
 // 需要展示的规则解释ID
@@ -129,6 +133,7 @@ export const COST_READONLY_ENTITIES = [
   121057,
   121058,
   121059, // 灵觉隐修的迷者 浮彩
+  16137, // 兹白 灵驹飞踏
 ];
 
 export const CARD_NORMAL_FRAME = `${
@@ -883,6 +888,22 @@ export const overrideData: OverrideData<AllRawData> = {
     defineOverride<EntityRawData>(null, null, {
       id: 111163, // 丝柯克 虚境裂隙 增加蛇之狡谋图标 ###非官方###
       rawDescription: delicateSerpentsSubtlety,
+    }),
+    defineOverride<EntityRawData>(null, null, {
+      id: 111185, // 洛恩 准备技能特殊渲染
+      rawDescription: (before) => before.replace("$[K1059]", "$[S11184]"),
+    }),
+     defineOverride<EntityRawData>(null, null, {
+      id: 111182, // 
+      rawDescription: (before) => before.replace("$[301]", "$[K301]"),
+    }),
+    defineOverride<EntityRawData>(null, null, {
+      id: 216131, // 
+      rawDescription: (before) => before.replace("$[306]", "$[K306]"),
+    }),
+    defineOverride<EntityRawData>(null, null, {
+      id: 332068, // 
+      rawDescription: (before) => before.replace("若我方手牌数量不低于4：", "<color=#FFFFFFFF>若我方手牌数量不低于4：</color>"),
     }),
   ],
 };
